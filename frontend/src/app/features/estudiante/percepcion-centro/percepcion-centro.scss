@@ -4,6 +4,10 @@
 .encabezado-pagina p { color: #5b6b80; }
 .eyebrow { font-size: 12px; font-weight: 700; color: #355085 !important; }
 .tarjeta { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; max-width: 900px; }
-.campos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.observaciones { display: block; width: 100%; }
-@media (max-width: 700px) { .tarjeta { padding: 16px; } .campos { grid-template-columns: 1fr; gap: 0; } }
+.pregunta { min-width: 0; margin: 0 0 18px; padding: 0; border: 0; }
+.pregunta legend { margin-bottom: 10px; font-weight: 600; line-height: 1.5; color: #26364b; }
+.pregunta legend span { color: #b42318; }
+.respuesta-cerrada, .respuesta-abierta { display: block; width: 100%; max-width: 560px; }
+.opciones-multiples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; }
+form > button { margin-top: 8px; }
+@media (max-width: 700px) { .tarjeta { padding: 16px; } .opciones-multiples { grid-template-columns: 1fr; } }
