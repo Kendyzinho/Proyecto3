@@ -16,6 +16,8 @@ class TipoPracticaResource extends JsonResource
             'nombre' => $this->nombre,
             'categoria' => $this->categoria,
             'horas_requeridas' => $this->horas_requeridas,
+            'horas_presenciales_requeridas' => $this->horas_presenciales_requeridas,
+            'horas_autonomas_requeridas' => $this->horas_autonomas_requeridas,
             'prerrequisito' => $this->prerrequisito,
         ];
     }

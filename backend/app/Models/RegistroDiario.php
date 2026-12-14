@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class RegistroDiario extends Model
 {
@@ -11,7 +12,7 @@ class RegistroDiario extends Model
 
     protected $fillable = [
         'practica_id', 'fecha', 'hora_entrada', 'hora_salida', 'actividades',
-        'validacion', 'justificacion', 'fecha_justificacion', 'recuperacion_programada',
+        'categoria_horas', 'validacion', 'justificacion', 'fecha_justificacion', 'recuperacion_programada',
     ];
 
     protected function casts(): array
@@ -26,5 +27,10 @@ class RegistroDiario extends Model
     public function practica(): BelongsTo
     {
         return $this->belongsTo(Practica::class, 'practica_id');
+    }
+
+    public function decisiones(): HasMany
+    {
+        return $this->hasMany(DecisionRegistroDiario::class, 'registro_diario_id')->orderBy('fecha_hora')->orderBy('id');
     }
 }

@@ -310,6 +310,8 @@ class NominaService
             'periodo_id' => $periodo->id,
             'cumple_prerrequisito' => $fila['cumple'],
             'horas_requeridas' => $tipo->horas_requeridas,
+            'horas_presenciales_requeridas' => $tipo->horas_presenciales_requeridas,
+            'horas_autonomas_requeridas' => $tipo->horas_autonomas_requeridas,
         ]);
     }
 

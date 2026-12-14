@@ -38,9 +38,13 @@ export class FormularioPractica {
   protected readonly form = inject(NonNullableFormBuilder).group({
     nombre: [this.practica?.nombre ?? '', Validators.required],
     categoria: [this.practica?.categoria ?? ('laboral' as Categoria), Validators.required],
-    horas_requeridas: [
-      this.practica?.horas_requeridas ?? (null as number | null),
-      [Validators.required, Validators.min(1), Validators.max(1000)],
+    horas_presenciales_requeridas: [
+      this.practica?.horas_presenciales_requeridas ?? this.practica?.horas_requeridas ?? (null as number | null),
+      [Validators.required, Validators.min(0), Validators.max(1000)],
+    ],
+    horas_autonomas_requeridas: [
+      this.practica?.horas_autonomas_requeridas ?? 0,
+      [Validators.required, Validators.min(0), Validators.max(1000)],
     ],
     prerrequisito: [this.practica?.prerrequisito ?? ''],
   });
@@ -54,9 +58,17 @@ export class FormularioPractica {
       return;
     }
     const valor = this.form.getRawValue();
+    const totalHoras = valor.horas_presenciales_requeridas! + valor.horas_autonomas_requeridas!;
+    if (totalHoras < 1 || totalHoras > 1000) {
+      this.form.controls.horas_presenciales_requeridas.setErrors({ total: 'El total debe estar entre 1 y 1000 horas.' });
+      this.form.markAllAsTouched();
+      return;
+    }
     const datos: DatosPractica = {
       ...valor,
-      horas_requeridas: valor.horas_requeridas!,
+      horas_requeridas: totalHoras,
+      horas_presenciales_requeridas: valor.horas_presenciales_requeridas!,
+      horas_autonomas_requeridas: valor.horas_autonomas_requeridas!,
       prerrequisito: valor.prerrequisito.trim() || null,
     };
 

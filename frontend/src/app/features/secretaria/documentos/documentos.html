@@ -40,6 +40,10 @@
     <section class="tarjeta detalle">
       <div class="tarjeta__cabecera">
         <h2>{{ actual.estudiante }}</h2>
+        <button matButton type="button" (click)="verFicha(actual.id)">
+          <mat-icon>person_search</mat-icon>
+          Ver ficha
+        </button>
       </div>
 
       @if (!actual.centro_interno) {

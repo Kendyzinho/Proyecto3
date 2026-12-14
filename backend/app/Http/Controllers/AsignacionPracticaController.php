@@ -39,7 +39,7 @@ class AsignacionPracticaController extends Controller
                     ->whereColumn('hp.practica_id', 'p.id')
                     ->whereRaw('hp.id = (select hp2.id from historiales_practica hp2 where hp2.practica_id = p.id order by hp2.fecha_hora desc, hp2.id desc limit 1)')
                     ->whereIn('hp.estado_nuevo', self::ESTADOS_QUE_BLOQUEAN_HABILITACION)))
-            ->select('h.id', 'h.estudiante_id', 'h.periodo_id', 'h.cumple_prerrequisito', 'h.horas_requeridas', 'tp.nombre as tipo_practica', 'tp.categoria', 'pe.anio', 'pe.semestre', 'u.name as estudiante', 'u.email')
+            ->select('h.id', 'h.estudiante_id', 'h.periodo_id', 'h.cumple_prerrequisito', 'h.horas_requeridas', 'h.horas_presenciales_requeridas', 'h.horas_autonomas_requeridas', 'tp.nombre as tipo_practica', 'tp.categoria', 'pe.anio', 'pe.semestre', 'u.name as estudiante', 'u.email')
             ->orderBy('u.name');
 
         $items = $query->get()->map(function ($item) {

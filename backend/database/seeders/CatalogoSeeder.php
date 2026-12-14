@@ -22,9 +22,9 @@ class CatalogoSeeder extends Seeder
             'nombre' => 'Malla actual', 'vigente_desde' => '2018-03-01', 'created_at' => $ahora, 'updated_at' => $ahora,
         ]);
         DB::table('tipos_practica')->insert([
-            ['malla_id' => $actual, 'nombre' => 'Laboral I', 'categoria' => 'laboral', 'horas_requeridas' => 64, 'prerrequisito' => 'Primer año aprobado', 'created_at' => $ahora, 'updated_at' => $ahora],
-            ['malla_id' => $actual, 'nombre' => 'Laboral II', 'categoria' => 'laboral', 'horas_requeridas' => 64, 'prerrequisito' => 'Laboral I aprobada', 'created_at' => $ahora, 'updated_at' => $ahora],
-            ['malla_id' => $actual, 'nombre' => 'Profesional', 'categoria' => 'profesional', 'horas_requeridas' => 320, 'prerrequisito' => 'Laboral II aprobada', 'created_at' => $ahora, 'updated_at' => $ahora],
+            ['malla_id' => $actual, 'nombre' => 'Laboral I', 'categoria' => 'laboral', 'horas_requeridas' => 64, 'horas_presenciales_requeridas' => 64, 'horas_autonomas_requeridas' => 0, 'prerrequisito' => 'Primer año aprobado', 'created_at' => $ahora, 'updated_at' => $ahora],
+            ['malla_id' => $actual, 'nombre' => 'Laboral II', 'categoria' => 'laboral', 'horas_requeridas' => 64, 'horas_presenciales_requeridas' => 64, 'horas_autonomas_requeridas' => 0, 'prerrequisito' => 'Laboral I aprobada', 'created_at' => $ahora, 'updated_at' => $ahora],
+            ['malla_id' => $actual, 'nombre' => 'Profesional', 'categoria' => 'profesional', 'horas_requeridas' => 320, 'horas_presenciales_requeridas' => 320, 'horas_autonomas_requeridas' => 0, 'prerrequisito' => 'Laboral II aprobada', 'created_at' => $ahora, 'updated_at' => $ahora],
         ]);
 
         // Malla nueva en preparación: 2 prácticas
@@ -32,8 +32,8 @@ class CatalogoSeeder extends Seeder
             'nombre' => 'Malla nueva', 'vigente_desde' => null, 'created_at' => $ahora, 'updated_at' => $ahora,
         ]);
         DB::table('tipos_practica')->insert([
-            ['malla_id' => $nueva, 'nombre' => 'Laboral', 'categoria' => 'laboral', 'horas_requeridas' => 96, 'prerrequisito' => 'Primer año aprobado', 'created_at' => $ahora, 'updated_at' => $ahora],
-            ['malla_id' => $nueva, 'nombre' => 'Profesional', 'categoria' => 'profesional', 'horas_requeridas' => 240, 'prerrequisito' => 'Laboral aprobada', 'created_at' => $ahora, 'updated_at' => $ahora],
+            ['malla_id' => $nueva, 'nombre' => 'Laboral', 'categoria' => 'laboral', 'horas_requeridas' => 96, 'horas_presenciales_requeridas' => 96, 'horas_autonomas_requeridas' => 0, 'prerrequisito' => 'Primer año aprobado', 'created_at' => $ahora, 'updated_at' => $ahora],
+            ['malla_id' => $nueva, 'nombre' => 'Profesional', 'categoria' => 'profesional', 'horas_requeridas' => 240, 'horas_presenciales_requeridas' => 240, 'horas_autonomas_requeridas' => 0, 'prerrequisito' => 'Laboral aprobada', 'created_at' => $ahora, 'updated_at' => $ahora],
         ]);
 
         // Áreas de los formularios "Solicitud de estudiante" que hoy usan los centros

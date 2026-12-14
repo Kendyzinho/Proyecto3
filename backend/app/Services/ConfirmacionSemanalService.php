@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Mail\ConfirmacionSemanalMail;
 use App\Models\ConfirmacionSemanal;
+use App\Models\DecisionRegistroDiario;
 use App\Models\Practica;
 use App\Models\RegistroDiario;
 use App\Models\User;
@@ -114,7 +115,14 @@ class ConfirmacionSemanalService
             }
 
             foreach ($decisiones as $id => $validacion) {
-                RegistroDiario::whereKey($id)->whereNull('validacion')->update(['validacion' => $validacion]);
+                $registro = RegistroDiario::whereKey($id)->whereNull('validacion')->firstOrFail();
+                $registro->update(['validacion' => $validacion]);
+                DecisionRegistroDiario::create([
+                    'registro_diario_id' => $registro->id,
+                    'supervisor_id' => $practica->supervisor_id,
+                    'validacion' => $validacion,
+                    'fecha_hora' => now(),
+                ]);
             }
 
             $confirmacion = $this->confirmacion($practica, $lunes);
@@ -169,17 +177,23 @@ class ConfirmacionSemanalService
                 'fecha' => $registro->fecha->toDateString(),
                 'hora_entrada' => $registro->hora_entrada ? substr($registro->hora_entrada, 0, 5) : null,
                 'hora_salida' => $registro->hora_salida ? substr($registro->hora_salida, 0, 5) : null,
+                'categoria_horas' => $registro->categoria_horas,
                 'horas' => $this->horas($registro),
                 'actividades' => $registro->actividades,
                 'justificacion' => $registro->justificacion,
                 'validacion' => $registro->validacion,
+                'decisiones' => $registro->decisiones->map(fn (DecisionRegistroDiario $decision) => [
+                    'validacion' => $decision->validacion,
+                    'supervisor' => $decision->supervisor?->nombre,
+                    'fecha_hora' => $decision->fecha_hora?->toIso8601String(),
+                ])->values(),
             ])->values(),
         ];
     }
 
     private function registros(Practica $practica, Carbon $lunes): Collection
     {
-        return RegistroDiario::where('practica_id', $practica->id)
+        return RegistroDiario::with('decisiones.supervisor')->where('practica_id', $practica->id)
             ->whereBetween('fecha', $this->rango($lunes))
             ->orderBy('fecha')
             ->get();

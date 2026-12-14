@@ -47,11 +47,16 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/estudiante/practicas/{practica}/percepcion-centro', [PercepcionCentroController::class, 'store']);
     });
     // El Jefe de Carrera puede hacer todo lo que hacen la Coordinadora y la Secretaría (reunión 4)
+    // HU-17: expediente de consulta para Coordinación, Jefatura y Secretaría (Acta 5).
+    // Las rutas de gestión siguen limitadas a Coordinación y Jefatura.
+    Route::middleware('rol:coordinadora,jefe,secretaria')->prefix('coordinacion')->group(function () {
+        Route::get('/practicas/{practica}/ficha', [FichaEstudianteController::class, 'show']);
+        Route::get('/practicas/{practica}/documentos/{tipo}', [DocumentoController::class, 'descargar']);
+        // En la ficha, Secretaría puede consultar alertas; solo Coordinación/Jefatura las atienden.
+        Route::get('/practicas/{practica}/alertas', [AlertaController::class, 'dePractica'])->whereNumber('practica');
+    });
     Route::middleware('rol:coordinadora,jefe')->prefix('coordinacion')->group(function () {
         // HU-17: expediente consolidado de una práctica para Coordinación y Jefatura.
-        Route::get('/practicas/{practica}/ficha', [FichaEstudianteController::class, 'show']);
-        // Solo lectura: permite a Jefatura abrir los PDF desde el expediente HU-17.
-        Route::get('/practicas/{practica}/documentos/{tipo}', [DocumentoController::class, 'descargar']);
         Route::get('/metricas', [PracticaExcepcionalController::class, 'metricas']);
         Route::get('/practicas-excepcionales/catalogo', [PracticaExcepcionalController::class, 'catalogo']);
         Route::post('/practicas-excepcionales', [PracticaExcepcionalController::class, 'store']);
@@ -65,7 +70,6 @@ Route::middleware('auth:sanctum')->group(function () {
         // Fechas y horario de las prácticas confirmadas (Art. 17)
         Route::get('/calendarios', [CalendarioPracticaController::class, 'index']);
         // HU-14: alertas de la práctica en la ficha del estudiante
-        Route::get('/practicas/{practica}/alertas', [AlertaController::class, 'dePractica'])->whereNumber('practica');
         Route::post('/alertas/{alerta}/atender', [AlertaController::class, 'atender'])->whereNumber('alerta');
         Route::put('/calendarios/{practica}', [CalendarioPracticaController::class, 'update']);
 

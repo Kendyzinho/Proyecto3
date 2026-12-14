@@ -37,7 +37,7 @@ export interface AlertaFicha {
                 <span [class]="'luz luz--' + luces[alerta.tipo]" aria-hidden="true"></span>
                 <div class="alertas__cuerpo">
                   <span>{{ texto(alerta) }}</span>
-                  @if (atendiendo() === alerta.id) {
+                  @if (!soloLectura() && atendiendo() === alerta.id) {
                     <form class="atender" (ngSubmit)="guardar(alerta)">
                       <mat-form-field subscriptSizing="dynamic">
                         <mat-label>Qué se hizo (opcional)</mat-label>
@@ -50,7 +50,7 @@ export interface AlertaFicha {
                     </form>
                   }
                 </div>
-                @if (atendiendo() !== alerta.id) {
+                @if (!soloLectura() && atendiendo() !== alerta.id) {
                   <button matButton type="button" [disabled]="atendiendo() !== null" (click)="empezar(alerta)">Marcar como atendida</button>
                 }
               </li>
@@ -102,6 +102,7 @@ export interface AlertaFicha {
 })
 export class AlertasPractica {
   readonly practicaId = input.required<number>();
+  readonly soloLectura = input(false);
 
   private readonly http = inject(HttpClient);
   private readonly notificaciones = inject(NotificacionesAlertas);

@@ -36,6 +36,8 @@ class UsuarioSeeder extends Seeder
             'periodo_id' => $periodo->id,
             'cumple_prerrequisito' => true,
             'horas_requeridas' => $profesional->horas_requeridas,
+            'horas_presenciales_requeridas' => $profesional->horas_presenciales_requeridas,
+            'horas_autonomas_requeridas' => $profesional->horas_autonomas_requeridas,
             'created_at' => $ahora,
             'updated_at' => $ahora,
         ]);
