@@ -12,7 +12,7 @@ import { MatSelectModule } from '@angular/material/select';
 
 import { PROVEEDORES_FECHA, fechaIso } from '../../../core/i18n/fechas';
 import { BitacoraApi } from './bitacora-api';
-import { CategoriaHoras, GuardarJornada, InformarInasistencia, PracticaBitacora, RegistroDiario, TipoRegistroDiario } from './bitacora.model';
+import { CategoriaHoras, GuardarJornada, InformarInasistencia, PracticaBitacora, PracticaBitacoraDetalle, RegistroDiario, TipoRegistroDiario } from './bitacora.model';
 
 @Component({
   selector: 'app-bitacora',
@@ -25,7 +25,7 @@ import { CategoriaHoras, GuardarJornada, InformarInasistencia, PracticaBitacora,
 export class Bitacora {
   private readonly api = inject(BitacoraApi);
   readonly practicas = signal<PracticaBitacora[]>([]);
-  readonly practica = signal<(PracticaBitacora & { registros: RegistroDiario[] }) | null>(null);
+  readonly practica = signal<PracticaBitacoraDetalle | null>(null);
   readonly cargando = signal(true);
   readonly guardando = signal(false);
   readonly error = signal('');

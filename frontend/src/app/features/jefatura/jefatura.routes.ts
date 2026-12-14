@@ -32,6 +32,7 @@ export default [
         loadComponent: () => import('../coordinacion/centros-practica/centros-practica').then((m) => m.CentrosPractica),
       },
       { path: 'visitas', title: 'Visitas técnicas', loadComponent: () => import('../coordinacion/visitas/visitas').then((m) => m.Visitas) },
+      { path: 'estadisticas-acreditacion', title: 'Estadísticas de acreditación', loadComponent: () => import('../coordinacion/estadisticas-acreditacion/estadisticas-acreditacion').then((m) => m.EstadisticasAcreditacionComponent) },
       {
         path: 'visitas/:id/pauta',
         title: 'Pauta de la visita',

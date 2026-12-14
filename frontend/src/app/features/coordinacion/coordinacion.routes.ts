@@ -34,6 +34,7 @@ export default [
         loadComponent: () => import('./solicitudes-practica/revision-solicitudes').then((m) => m.RevisionSolicitudes),
       },
       { path: 'visitas', title: 'Visitas técnicas', loadComponent: () => import('./visitas/visitas').then((m) => m.Visitas) },
+      { path: 'estadisticas-acreditacion', title: 'Estadísticas de acreditación', loadComponent: () => import('./estadisticas-acreditacion/estadisticas-acreditacion').then((m) => m.EstadisticasAcreditacionComponent) },
       { path: 'informes', title: 'Informes confidenciales', loadComponent: () => import('./informes/informes').then((m) => m.Informes) },
       {
         path: 'informes/:practica',

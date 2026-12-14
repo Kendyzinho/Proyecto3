@@ -30,7 +30,7 @@ use RuntimeException;
  */
 class Hu17FichaDemoSeeder extends Seeder
 {
-    private const EMAIL_ESTUDIANTE = 'demo.hu17@alumnos.uta.cl';
+    private const EMAIL_ESTUDIANTE = 'valentina.soto.riquelme@alumnos.uta.cl';
     private const EMAIL_COORDINADORA = 'demo.hu17.coordinadora@uta.cl';
     private const PASSWORD = 'DemoHU2026!';
     private const RUT_ESTUDIANTE = '22345678';
@@ -50,6 +50,15 @@ class Hu17FichaDemoSeeder extends Seeder
             if (! Schema::hasTable($tabla)) {
                 throw new RuntimeException("Falta la tabla {$tabla}. Ejecuta primero las migraciones y los seeders base.");
             }
+        }
+        foreach ([['habilitaciones', 'horas_presenciales_requeridas'], ['habilitaciones', 'horas_autonomas_requeridas'],
+            ['registros_diarios', 'categoria_horas']] as [$tabla, $columna]) {
+            if (! Schema::hasColumn($tabla, $columna)) {
+                throw new RuntimeException('Falta aplicar la migración de categorías de horas y bitácora. Desde backend ejecuta: php artisan migrate');
+            }
+        }
+        if (! Schema::hasTable('decisiones_registro_diario')) {
+            throw new RuntimeException('Falta la tabla de historial de decisiones de bitácora. Desde backend ejecuta: php artisan migrate');
         }
 
         DB::transaction(function (): void {

@@ -7,6 +7,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CalendarioPracticaController;
 use App\Http\Controllers\CentroPracticaController;
 use App\Http\Controllers\DocumentoController;
+use App\Http\Controllers\EstadisticasAcreditacionController;
 use App\Http\Controllers\FichaEstudianteController;
 use App\Http\Controllers\ListadoPracticasController;
 use App\Http\Controllers\MallaController;
@@ -56,6 +57,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/practicas/{practica}/alertas', [AlertaController::class, 'dePractica'])->whereNumber('practica');
     });
     Route::middleware('rol:coordinadora,jefe')->prefix('coordinacion')->group(function () {
+        // HU-24: indicadores agregados y exportación para acreditación, filtrados por período.
+        Route::get('/estadisticas-acreditacion/periodos', [EstadisticasAcreditacionController::class, 'periodos']);
+        Route::get('/estadisticas-acreditacion', [EstadisticasAcreditacionController::class, 'show']);
+        Route::get('/estadisticas-acreditacion/exportar', [EstadisticasAcreditacionController::class, 'exportar']);
         // HU-17: expediente consolidado de una práctica para Coordinación y Jefatura.
         Route::get('/metricas', [PracticaExcepcionalController::class, 'metricas']);
         Route::get('/practicas-excepcionales/catalogo', [PracticaExcepcionalController::class, 'catalogo']);
