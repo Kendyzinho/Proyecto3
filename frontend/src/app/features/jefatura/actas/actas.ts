@@ -1,0 +1,107 @@
+import { DatePipe } from '@angular/common';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatDialog } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatTableModule } from '@angular/material/table';
+import { forkJoin } from 'rxjs';
+
+import { descargar } from '../../secretaria/nomina/nomina-api';
+import { Acta, ActasApi, DictamenPendiente, RESULTADOS } from './actas-api';
+import { VisarActas } from './visar-actas';
+
+// HU-23: el Jefe de Carrera visa los dictámenes en lote y descarga las actas emitidas
+@Component({
+  selector: 'app-actas',
+  imports: [DatePipe, MatButtonModule, MatCheckboxModule, MatIconModule, MatTableModule],
+  templateUrl: './actas.html',
+  styleUrl: './actas.scss',
+})
+export class Actas {
+  private readonly api = inject(ActasApi);
+  private readonly aviso = inject(MatSnackBar);
+  private readonly dialogo = inject(MatDialog);
+  private readonly destroyRef = inject(DestroyRef);
+
+  protected readonly columnasPendientes = ['seleccion', 'estudiante', 'practica', 'centro', 'resultado', 'dictamen'];
+  protected readonly columnasEmitidas = ['acta', 'fecha', 'jefe', 'resultados', 'acciones'];
+
+  protected readonly pendientes = signal<DictamenPendiente[]>([]);
+  protected readonly emitidas = signal<Acta[]>([]);
+  protected readonly cargando = signal(true);
+  protected readonly error = signal(false);
+  protected readonly descargando = signal(false);
+
+  // Ids de los dictámenes marcados
+  protected readonly marcados = signal<ReadonlySet<number>>(new Set());
+  protected readonly elegidos = computed(() => this.pendientes().filter((d) => this.marcados().has(d.id)));
+  protected readonly todos = computed(() => this.pendientes().length > 0 && this.elegidos().length === this.pendientes().length);
+
+  constructor() {
+    this.cargar();
+  }
+
+  protected cargar(): void {
+    this.cargando.set(true);
+    this.error.set(false);
+    this.marcados.set(new Set());
+    forkJoin([this.api.pendientes(), this.api.emitidas()]).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: ([pendientes, emitidas]) => {
+        this.pendientes.set(pendientes);
+        this.emitidas.set(emitidas);
+        this.cargando.set(false);
+      },
+      error: () => {
+        this.cargando.set(false);
+        this.error.set(true);
+      },
+    });
+  }
+
+  protected alternar(id: number, marcado: boolean): void {
+    const marcados = new Set(this.marcados());
+    if (marcado) {
+      marcados.add(id);
+    } else {
+      marcados.delete(id);
+    }
+    this.marcados.set(marcados);
+  }
+
+  protected alternarTodos(marcado: boolean): void {
+    this.marcados.set(new Set(marcado ? this.pendientes().map((d) => d.id) : []));
+  }
+
+  protected resultado(dictamen: DictamenPendiente): { texto: string; clase: string } {
+    return RESULTADOS[dictamen.resultado];
+  }
+
+  protected visar(): void {
+    this.dialogo
+      .open(VisarActas, { data: this.elegidos(), width: '480px', maxWidth: 'calc(100vw - 24px)' })
+      .afterClosed().pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((mensaje: string | undefined) => {
+        if (mensaje) {
+          this.aviso.open(mensaje, 'Cerrar', { duration: 6000 });
+          this.cargar();
+        }
+      });
+  }
+
+  protected descargarArchivo(acta: Acta, tipo: 'pdf' | 'planilla'): void {
+    this.descargando.set(true);
+    this.api[tipo](acta.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (archivo) => {
+        this.descargando.set(false);
+        descargar(archivo, `acta_${acta.id}.${tipo === 'pdf' ? 'pdf' : 'xlsx'}`);
+      },
+      error: () => {
+        this.descargando.set(false);
+        this.aviso.open('No se pudo descargar el archivo. Inténtalo de nuevo.', 'Cerrar', { duration: 6000 });
+      },
+    });
+  }
+}

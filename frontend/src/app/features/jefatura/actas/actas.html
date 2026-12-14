@@ -1,0 +1,132 @@
+<header class="encabezado-pagina">
+  <h1>Visación y actas</h1>
+  <button matButton="filled" type="button" [disabled]="cargando() || elegidos().length === 0" (click)="visar()">
+    Visar seleccionados ({{ elegidos().length }})
+  </button>
+</header>
+
+@if (cargando()) {
+  <p class="vacio">Cargando dictámenes y actas…</p>
+} @else if (error()) {
+  <div class="vacio" role="alert">
+    <p>No se pudieron cargar los dictámenes y las actas.</p>
+    <button matButton type="button" (click)="cargar()">Reintentar</button>
+  </div>
+} @else {
+  <section class="tarjeta" aria-labelledby="pendientes-titulo">
+    <div class="tarjeta__cabecera">
+      <h2 id="pendientes-titulo">Dictámenes por visar</h2>
+    </div>
+    @if (pendientes().length === 0) {
+      <p class="vacio">No hay dictámenes por visar.</p>
+    } @else {
+      <div class="tabla-contenedor">
+        <table mat-table [dataSource]="pendientes()" class="tabla pendientes" aria-labelledby="pendientes-titulo">
+          <ng-container matColumnDef="seleccion">
+            <th mat-header-cell *matHeaderCellDef class="seleccion">
+              <mat-checkbox
+                aria-label="Seleccionar todos"
+                [checked]="todos()"
+                [indeterminate]="elegidos().length > 0 && !todos()"
+                (change)="alternarTodos($event.checked)"
+              />
+            </th>
+            <td mat-cell *matCellDef="let fila" class="seleccion">
+              <mat-checkbox
+                [aria-label]="'Seleccionar a ' + fila.estudiante"
+                [checked]="marcados().has(fila.id)"
+                (change)="alternar(fila.id, $event.checked)"
+              />
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="estudiante">
+            <th mat-header-cell *matHeaderCellDef>Estudiante</th>
+            <td mat-cell *matCellDef="let fila">
+              <div class="persona">
+                <div>
+                  <div class="persona__nombre">{{ fila.estudiante }}</div>
+                  <div class="persona__correo">{{ fila.rut }}</div>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="practica">
+            <th mat-header-cell *matHeaderCellDef>Práctica</th>
+            <td mat-cell *matCellDef="let fila">
+              {{ fila.tipo_practica }}
+              <div class="detalle">{{ fila.periodo }}</div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="centro">
+            <th mat-header-cell *matHeaderCellDef>Centro</th>
+            <td mat-cell *matCellDef="let fila">{{ fila.centro || '—' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="resultado">
+            <th mat-header-cell *matHeaderCellDef>Resultado</th>
+            <td mat-cell *matCellDef="let fila" class="resultado">
+              <span [class]="'estado ' + resultado(fila).clase">{{ resultado(fila).texto }}</span>
+              @if (fila.motivo) {
+                <div class="detalle">{{ fila.motivo }}</div>
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="dictamen">
+            <th mat-header-cell *matHeaderCellDef>Dictamen</th>
+            <td mat-cell *matCellDef="let fila">
+              {{ fila.fecha | date: 'dd-MM-yyyy' }}
+              <div class="detalle">{{ fila.coordinadora }}</div>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="columnasPendientes"></tr>
+          <tr mat-row *matRowDef="let fila; columns: columnasPendientes"></tr>
+        </table>
+      </div>
+    }
+  </section>
+
+  <section class="tarjeta" aria-labelledby="emitidas-titulo">
+    <div class="tarjeta__cabecera">
+      <h2 id="emitidas-titulo">Actas emitidas</h2>
+    </div>
+    @if (emitidas().length === 0) {
+      <p class="vacio">Todavía no hay actas emitidas.</p>
+    } @else {
+      <div class="tabla-contenedor">
+        <table mat-table [dataSource]="emitidas()" class="tabla emitidas" aria-labelledby="emitidas-titulo">
+          <ng-container matColumnDef="acta">
+            <th mat-header-cell *matHeaderCellDef>Acta</th>
+            <td mat-cell *matCellDef="let acta">N° {{ acta.id }}</td>
+          </ng-container>
+          <ng-container matColumnDef="fecha">
+            <th mat-header-cell *matHeaderCellDef>Fecha de visación</th>
+            <td mat-cell *matCellDef="let acta">{{ acta.fecha_visacion | date: 'dd-MM-yyyy HH:mm' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="jefe">
+            <th mat-header-cell *matHeaderCellDef>Visada por</th>
+            <td mat-cell *matCellDef="let acta">{{ acta.jefe }}</td>
+          </ng-container>
+          <ng-container matColumnDef="resultados">
+            <th mat-header-cell *matHeaderCellDef>Estudiantes</th>
+            <td mat-cell *matCellDef="let acta">
+              {{ acta.total }}
+              <div class="detalle">Aprobados: {{ acta.aprobados }} · Reprobados: {{ acta.reprobados }}</div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">Acciones</span></th>
+            <td mat-cell *matCellDef="let acta" class="acciones">
+              <button matButton type="button" [disabled]="descargando()" (click)="descargarArchivo(acta, 'pdf')">
+                <mat-icon>picture_as_pdf</mat-icon> PDF
+              </button>
+              <button matButton type="button" [disabled]="descargando()" (click)="descargarArchivo(acta, 'planilla')">
+                <mat-icon>table_view</mat-icon> Excel
+              </button>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="columnasEmitidas"></tr>
+          <tr mat-row *matRowDef="let acta; columns: columnasEmitidas"></tr>
+        </table>
+      </div>
+    }
+  </section>
+}

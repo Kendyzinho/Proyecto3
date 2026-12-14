@@ -1,0 +1,40 @@
+.vacio {
+  margin: 0;
+  padding: 24px;
+  color: #5b6b80;
+}
+
+.tabla-contenedor {
+  overflow-x: auto;
+}
+
+.pendientes {
+  min-width: 860px;
+}
+
+.emitidas {
+  min-width: 640px;
+}
+
+.pendientes .mat-mdc-cell,
+.emitidas .mat-mdc-cell {
+  padding-block: 8px;
+}
+
+.seleccion {
+  width: 56px;
+}
+
+.resultado {
+  max-width: 280px;
+}
+
+.detalle {
+  color: #5b6b80;
+  font-size: 12px;
+}
+
+.acciones {
+  white-space: nowrap;
+  text-align: right;
+}

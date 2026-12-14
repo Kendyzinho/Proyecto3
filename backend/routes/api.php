@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActaController;
 use App\Http\Controllers\BitacoraController;
 use App\Http\Controllers\PortafolioController;
 use App\Http\Controllers\AsignacionPracticaController;
@@ -140,6 +141,16 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/mallas/{malla}/practicas', [MallaController::class, 'agregarPractica']);
         Route::put('/tipos-practica/{tipo}', [MallaController::class, 'editarPractica']);
         Route::delete('/tipos-practica/{tipo}', [MallaController::class, 'quitarPractica']);
+    });
+
+    // HU-23: visación en lote y actas digitales (Jefe de Carrera)
+    Route::middleware('rol:jefe')->prefix('actas')->group(function () {
+        Route::get('/', [ActaController::class, 'index']);
+        Route::get('/pendientes', [ActaController::class, 'pendientes']);
+        // Pide la clave: máximo 6 intentos por minuto
+        Route::post('/', [ActaController::class, 'store'])->middleware('throttle:6,1');
+        Route::get('/{acta}/pdf', [ActaController::class, 'pdf'])->whereNumber('acta');
+        Route::get('/{acta}/planilla', [ActaController::class, 'planilla'])->whereNumber('acta');
     });
 
     // HU-07: nómina de estudiantes (Secretaria de Jefatura y Jefe de Carrera)
