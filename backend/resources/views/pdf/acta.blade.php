@@ -11,6 +11,10 @@
         .resultados .rut { white-space: nowrap; }
         /* Los totales, la firma y la nota de visación van siempre juntos */
         .cierre-acta { page-break-inside: avoid; }
+        /* La imagen ocupa el espacio que queda en blanco para firmar a mano */
+        .firma.con-imagen { margin-top: 14pt; }
+        .con-imagen .imagen { height: 56pt; line-height: 0; vertical-align: bottom; }
+        .con-imagen img { max-width: 7cm; max-height: 54pt; }
         .visacion { margin-top: 14pt; font-size: 9pt; text-align: center; }
     </style>
 </head>
@@ -44,7 +48,10 @@
 
     <div class="cierre-acta">
         <p>{{ $contenido['totales'] }}</p>
-        <div class="firma">
+        <div @class(['firma', 'con-imagen' => $contenido['imagen_firma']])>
+            @if ($contenido['imagen_firma'])
+                <p class="imagen"><img src="{{ $contenido['imagen_firma'] }}" alt="Firma"></p>
+            @endif
             <p class="linea"></p>
             <p class="nombre">{{ $contenido['firma'][0] }}</p>
             @foreach (array_slice($contenido['firma'], 1) as $linea)

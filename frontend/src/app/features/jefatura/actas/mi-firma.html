@@ -1,0 +1,32 @@
+<section class="tarjeta" aria-labelledby="firma-titulo">
+  <div class="tarjeta__cabecera">
+    <h2 id="firma-titulo">Mi firma</h2>
+  </div>
+  <div class="tarjeta__cuerpo firma">
+    @if (falloCarga()) {
+      <p class="firma__texto" role="alert">No se pudo cargar tu firma.</p>
+      <button matButton type="button" (click)="cargar()">Reintentar</button>
+    } @else {
+      @if (imagen(); as firma) {
+        <img class="firma__imagen" [src]="firma" alt="Tu firma actual" />
+        <p class="firma__texto">Sale en las actas que emitas desde ahora.</p>
+      } @else {
+        <p class="firma__texto">
+          {{ ocupado() ? 'Cargando…' : 'Sin firma: las actas salen con la línea en blanco. Sube una imagen PNG o JPG de hasta 2 MB.' }}
+        </p>
+      }
+      <input #selector class="oculto" type="file" accept=".png,.jpg,.jpeg" aria-label="Imagen de tu firma" (change)="elegir($event)" />
+      <div class="firma__acciones">
+        @if (imagen()) {
+          <button matButton type="button" [disabled]="ocupado()" (click)="quitar()">Quitar</button>
+        }
+        <button matButton="outlined" type="button" [disabled]="ocupado()" (click)="selector.click()">
+          {{ imagen() ? 'Cambiar firma' : 'Subir firma' }}
+        </button>
+      </div>
+      @if (error(); as mensaje) {
+        <p class="firma__error" role="alert">{{ mensaje }}</p>
+      }
+    }
+  </div>
+</section>

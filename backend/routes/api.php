@@ -9,6 +9,7 @@ use App\Http\Controllers\CalendarioPracticaController;
 use App\Http\Controllers\CentroPracticaController;
 use App\Http\Controllers\DocumentoController;
 use App\Http\Controllers\FichaEstudianteController;
+use App\Http\Controllers\FirmaController;
 use App\Http\Controllers\ListadoPracticasController;
 use App\Http\Controllers\MallaController;
 use App\Http\Controllers\InformeConfidencialController;
@@ -149,6 +150,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/pendientes', [ActaController::class, 'pendientes']);
         // Pide la clave: máximo 6 intentos por minuto
         Route::post('/', [ActaController::class, 'store'])->middleware('throttle:6,1');
+        Route::get('/firma', [FirmaController::class, 'show']);
+        Route::post('/firma', [FirmaController::class, 'store']);
+        Route::delete('/firma', [FirmaController::class, 'destroy']);
         Route::get('/{acta}/pdf', [ActaController::class, 'pdf'])->whereNumber('acta');
         Route::get('/{acta}/planilla', [ActaController::class, 'planilla'])->whereNumber('acta');
     });

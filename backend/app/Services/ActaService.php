@@ -30,6 +30,8 @@ class ActaService
         'practica.supervisor.centro',
     ];
 
+    public function __construct(private readonly FirmaService $firmas) {}
+
     // Incluye todos los períodos para que ninguno quede sin visar
     public function pendientes(): Collection
     {
@@ -108,6 +110,7 @@ class ActaService
                 .'Coordinación de Prácticas y autoriza el traspaso de los siguientes resultados a Registraduría:',
             'filas' => $filas,
             'totales' => "Total: {$filas->count()}. Aprobados: {$aprobados}. Reprobados: ".($filas->count() - $aprobados).'.',
+            'imagen_firma' => $this->firmas->imagen($acta->jefe),
             'firma' => [$acta->jefe->name, 'Jefe de Carrera - Diseño Multimedia', 'Universidad de Tarapacá'],
             'visacion' => "Visado digitalmente en el sistema el {$fecha} a las {$acta->fecha_visacion->format('H:i')} horas.",
             'pie' => DocumentoService::PIE,

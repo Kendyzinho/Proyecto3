@@ -31,6 +31,8 @@ describe('Actas', () => {
     TestBed.configureTestingModule({ imports: [Actas], providers: [provideHttpClient(), provideHttpClientTesting()] });
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(Actas);
+    fixture.detectChanges();
+    http.expectOne('/api/actas/firma').flush({ data: null });
   });
 
   afterEach(() => {

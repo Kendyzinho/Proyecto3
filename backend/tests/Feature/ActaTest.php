@@ -116,6 +116,7 @@ class ActaTest extends TestCase
     public function test_si_no_se_puede_guardar_el_pdf_no_queda_nada_visado(): void
     {
         $camila = $this->dictamen('Camila Rojas Pizarro');
+        Storage::shouldReceive('get')->andReturnNull(); // sin firma
         Storage::shouldReceive('put')->once()->andReturnFalse();
 
         $this->visar([$camila])->assertServerError();

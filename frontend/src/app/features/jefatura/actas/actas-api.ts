@@ -28,6 +28,11 @@ export interface Acta {
   reprobados: number;
 }
 
+export interface RespuestaFirma {
+  data: string | null;
+  message: string;
+}
+
 export const RESULTADOS: Record<ResultadoDictamen, { texto: string; clase: string }> = {
   aprobado: { texto: 'Aprobado', clase: 'estado--exito' },
   reprobado: { texto: 'Reprobado', clase: 'estado--error' },
@@ -48,6 +53,21 @@ export class ActasApi {
 
   visar(dictamenes: number[], password: string): Observable<{ data: Acta; message: string }> {
     return this.http.post<{ data: Acta; message: string }>('/api/actas', { dictamenes, password });
+  }
+
+  // Imagen lista para mostrar; null si no ha subido ninguna
+  firma(): Observable<string | null> {
+    return this.http.get<RespuestaFirma>('/api/actas/firma').pipe(map(({ data }) => data));
+  }
+
+  subirFirma(archivo: File): Observable<RespuestaFirma> {
+    const datos = new FormData();
+    datos.append('firma', archivo);
+    return this.http.post<RespuestaFirma>('/api/actas/firma', datos);
+  }
+
+  quitarFirma(): Observable<RespuestaFirma> {
+    return this.http.delete<RespuestaFirma>('/api/actas/firma');
   }
 
   pdf(acta: number): Observable<Blob> {

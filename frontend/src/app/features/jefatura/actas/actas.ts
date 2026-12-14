@@ -11,12 +11,13 @@ import { forkJoin } from 'rxjs';
 
 import { descargar } from '../../secretaria/nomina/nomina-api';
 import { Acta, ActasApi, DictamenPendiente, RESULTADOS } from './actas-api';
+import { MiFirma } from './mi-firma';
 import { VisarActas } from './visar-actas';
 
 // HU-23: el Jefe de Carrera visa los dictámenes en lote y descarga las actas emitidas
 @Component({
   selector: 'app-actas',
-  imports: [DatePipe, MatButtonModule, MatCheckboxModule, MatIconModule, MatTableModule],
+  imports: [DatePipe, MatButtonModule, MatCheckboxModule, MatIconModule, MatTableModule, MiFirma],
   templateUrl: './actas.html',
   styleUrl: './actas.scss',
 })
