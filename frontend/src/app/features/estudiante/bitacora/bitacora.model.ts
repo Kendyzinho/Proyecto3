@@ -44,6 +44,11 @@ export interface PracticaBitacora {
   horario?: Array<{ vigente_desde: string; dias: Array<{ dia_semana: number; hora_inicio: string; hora_fin: string }> }>;
 }
 
+/** Respuesta de detalle: conserva explícitamente el contrato de progreso y registros de la API. */
+export interface PracticaBitacoraDetalle extends PracticaBitacora {
+  registros: RegistroDiario[];
+}
+
 export interface GuardarJornada {
   tipo: 'jornada';
   hora_entrada: string;
