@@ -11,7 +11,7 @@ class Item extends Model
 {
     protected $table = 'items';
 
-    protected $fillable = ['plantilla_id', 'clave', 'enunciado', 'tipo_respuesta', 'obligatorio', 'seccion', 'orden'];
+    protected $fillable = ['plantilla_id', 'clave', 'enunciado', 'tipo_respuesta', 'obligatorio', 'seccion', 'tipo_apreciacion', 'orden'];
 
     protected function casts(): array
     {

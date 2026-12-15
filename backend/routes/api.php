@@ -8,6 +8,7 @@ use App\Http\Controllers\CalendarioPracticaController;
 use App\Http\Controllers\CentroPracticaController;
 use App\Http\Controllers\DocumentoController;
 use App\Http\Controllers\FichaEstudianteController;
+use App\Http\Controllers\InformeCualitativoController;
 use App\Http\Controllers\ListadoPracticasController;
 use App\Http\Controllers\MallaController;
 use App\Http\Controllers\InformeConfidencialController;
@@ -75,6 +76,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('/practicas', [ListadoPracticasController::class, 'index']);
         Route::get('/practicas/exportar', [ListadoPracticasController::class, 'exportar']);
+
+        Route::get('/informe-cualitativo', [InformeCualitativoController::class, 'index']);
+        Route::get('/informe-cualitativo/exportar', [InformeCualitativoController::class, 'exportar']);
 
         // HU-15: agenda de visitas técnicas
         Route::get('/visitas', [VisitaTecnicaController::class, 'index']);
