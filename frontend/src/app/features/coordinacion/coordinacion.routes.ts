@@ -12,6 +12,7 @@ export default [
       menu: MENUS_POR_ROL.coordinadora,
     },
     children: [
+      { path: 'dictamenes', title: 'Dictamen final', loadComponent: () => import('./dictamenes/dictamenes').then(m => m.Dictamenes) },
       { path: '', title: 'Inicio', loadComponent: () => import('./inicio').then((m) => m.InicioCoordinacion) },
       {
         path: 'asignaciones',

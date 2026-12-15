@@ -38,6 +38,11 @@ Route::post('/restablecer-contrasena', [AuthController::class, 'restablecerContr
 
 
 Route::middleware('auth:sanctum')->group(function () {
+    Route::middleware('rol:coordinadora')->prefix('coordinacion/dictamenes')->group(function () {
+        Route::get('/', [\App\Http\Controllers\DictamenController::class, 'index']);
+        Route::get('/{practica}', [\App\Http\Controllers\DictamenController::class, 'show'])->whereNumber('practica');
+        Route::post('/{practica}', [\App\Http\Controllers\DictamenController::class, 'store'])->whereNumber('practica');
+    });
     Route::middleware('rol:estudiante')->group(function () {
         // HU-13: registro diario de asistencia, actividades, inasistencias y progreso.
         Route::get('/estudiante/bitacora', [BitacoraController::class, 'index']);

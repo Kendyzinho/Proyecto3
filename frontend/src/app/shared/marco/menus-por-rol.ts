@@ -9,6 +9,7 @@ export const MENUS_POR_ROL: Record<Rol, OpcionMenu[]> = {
     { texto: 'Solicitudes', icono: 'inbox', ruta: '/coordinacion/solicitudes' },
     { texto: 'Visitas', icono: 'event', ruta: '/coordinacion/visitas' },
     { texto: 'Informes confidenciales', icono: 'assignment', ruta: '/coordinacion/informes' },
+    { texto: 'Dictamen final', icono: 'gavel', ruta: '/coordinacion/dictamenes' },
     { texto: 'Centros de práctica', icono: 'domain', ruta: '/coordinacion/centros' },
     { texto: 'Documentos', icono: 'description', ruta: '/coordinacion/documentos' },
     { texto: 'Estadísticas de acreditación', icono: 'bar_chart', ruta: '/coordinacion/estadisticas-acreditacion' },
