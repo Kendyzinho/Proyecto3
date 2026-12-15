@@ -1,0 +1,91 @@
+<p class="migas">
+  <span>Análisis</span><span aria-hidden="true">/</span><span>Informe cualitativo</span>
+</p>
+
+<div class="encabezado-pagina">
+  <h1>Informe cualitativo</h1>
+  <button class="exportar" matButton="filled" type="button" [disabled]="!periodo() || cargando() || total() === 0 || exportando()" (click)="exportar()">
+    <mat-icon>download</mat-icon>
+    {{ exportando() ? 'Exportando…' : 'Exportar a Excel' }}
+  </button>
+</div>
+
+@if (error(); as mensaje) {
+  <div class="aviso aviso--error" role="alert">
+    <span>{{ mensaje }}</span>
+    <button matButton type="button" (click)="cargar()">Reintentar</button>
+  </div>
+}
+
+<section class="tarjeta" aria-labelledby="informe-cualitativo-titulo">
+  <div class="tarjeta__cabecera">
+    <h2 id="informe-cualitativo-titulo">Comentarios y observaciones {{ periodo()?.nombre }}</h2>
+    <span class="conteo">{{ total() }} registros</span>
+  </div>
+
+  <div class="tarjeta__cuerpo filtros">
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>Tipo de apreciación</mat-label>
+      <mat-select [value]="tipo()" (selectionChange)="cambiarTipo($event.value)">
+        <mat-option [value]="null">Todos</mat-option>
+        @for (opcion of tipos(); track opcion.valor) {
+          <mat-option [value]="opcion.valor">{{ opcion.texto }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  @if (cargando()) {
+    <p class="vacio">Cargando comentarios…</p>
+  } @else if (total() === 0) {
+    <p class="vacio">No hay comentarios para los filtros seleccionados.</p>
+  } @else {
+    <div class="tabla-contenedor">
+      <table mat-table class="tabla" [dataSource]="filas" aria-labelledby="informe-cualitativo-titulo">
+        <ng-container matColumnDef="tipo">
+          <th mat-header-cell *matHeaderCellDef>Tipo</th>
+          <td mat-cell *matCellDef="let fila">
+            <span class="tipo" [class]="claseTipo(fila.tipo_apreciacion)">{{ fila.tipo_texto }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="fuente">
+          <th mat-header-cell *matHeaderCellDef>Fuente</th>
+          <td mat-cell *matCellDef="let fila">{{ fila.fuente }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="estudiante">
+          <th mat-header-cell *matHeaderCellDef>Estudiante / Práctica</th>
+          <td mat-cell *matCellDef="let fila">
+            <div class="persona__nombre">{{ fila.estudiante }}</div>
+            <div class="persona__correo">{{ fila.practica }}</div>
+            <div class="persona__correo">{{ fila.centro || '—' }}</div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="pregunta">
+          <th mat-header-cell *matHeaderCellDef>Pregunta</th>
+          <td mat-cell *matCellDef="let fila">{{ fila.pregunta }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="respuesta">
+          <th mat-header-cell *matHeaderCellDef>Respuesta / cita</th>
+          <td mat-cell *matCellDef="let fila" class="respuesta">{{ fila.respuesta }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="fecha">
+          <th mat-header-cell *matHeaderCellDef>Fecha</th>
+          <td mat-cell *matCellDef="let fila">{{ fila.fecha || '—' }}</td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+        <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+      </table>
+    </div>
+
+    <div class="pie">
+      <mat-paginator [pageSize]="10" [hidePageSize]="true" />
+      <span class="pie__texto">El archivo exportado respeta el filtro aplicado.</span>
+    </div>
+  }
+</section>

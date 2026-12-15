@@ -47,6 +47,7 @@ export default [
       { path: 'nomina', title: 'Nómina de estudiantes', loadComponent: () => import('../secretaria/nomina/nomina').then((m) => m.Nomina) },
       { path: 'documentos', title: 'Documentos', loadComponent: () => import('../secretaria/documentos/documentos').then((m) => m.Documentos) },
       { path: 'mallas', title: 'Mallas y prácticas', loadComponent: () => import('./mallas/mallas').then((m) => m.Mallas) },
+      { path: 'informe-cualitativo', title: 'Informe cualitativo', loadComponent: () => import('./informe-cualitativo/informe-cualitativo').then((m) => m.InformeCualitativo) },
     ],
   },
 ] satisfies Routes;

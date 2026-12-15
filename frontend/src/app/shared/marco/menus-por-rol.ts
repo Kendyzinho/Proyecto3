@@ -30,6 +30,7 @@ export const MENUS_POR_ROL: Record<Rol, OpcionMenu[]> = {
     { texto: 'Usuarios', icono: 'group', ruta: '/jefatura/usuarios' },
     { texto: 'Nómina de estudiantes', icono: 'table_view', ruta: '/jefatura/nomina' },
     { texto: 'Documentos', icono: 'description', ruta: '/jefatura/documentos' },
+    { texto: 'Informe cualitativo', icono: 'forum', ruta: '/jefatura/informe-cualitativo' },
     { texto: 'Mallas y prácticas', icono: 'account_tree', ruta: '/jefatura/mallas' },
   ],
   estudiante: [
