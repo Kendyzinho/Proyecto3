@@ -52,7 +52,7 @@ class InformeCualitativoService
             ->join('users as usuario', 'usuario.id', '=', 'estudiante.user_id')
             ->join('tipos_practica as tipo', 'tipo.id', '=', 'habilitacion.tipo_practica_id')
             ->leftJoin('supervisores as supervisor', 'supervisor.id', '=', 'practica.supervisor_id')
-            ->leftJoin('centros_practica as centro', 'centro.id', '=', 'supervisor.centro_practica_id')
+            ->leftJoin('centros_practica as centro', 'centro.id', '=', 'supervisor.centro_id')
             ->leftJoin('opciones as opcion', 'opcion.id', '=', 'detalle.opcion_id')
             ->whereNotNull('respuesta.fecha_envio')
             ->whereNotNull('item.tipo_apreciacion')
