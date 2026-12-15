@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\HistorialPractica;
 use App\Models\Item;
 use App\Models\Practica;
 use App\Models\RespuestaInstrumento;
@@ -39,7 +38,7 @@ class InformeCualitativoTest extends TestCase
         return Practica::whereHas('habilitacion.estudiante.usuario', fn ($q) => $q->where('name', $estudiante))->firstOrFail();
     }
 
-    private function enviarInforme(Practica $practica, string $comentario): void
+    private function enviarInforme(Practica $practica, string $comentario, int $nota = 4): void
     {
         $plantillaId = Item::where('clave', 'comentario')->whereHas('plantilla', fn ($q) => $q->where('instrumento', 'informe')->where('tipo_practica_id', $practica->habilitacion->tipo_practica_id))->value('plantilla_id');
         $respuesta = RespuestaInstrumento::create(['plantilla_id' => $plantillaId, 'practica_id' => $practica->id, 'fecha_envio' => now()]);
@@ -47,7 +46,7 @@ class InformeCualitativoTest extends TestCase
         $respuesta->detalles()->create(['item_id' => $itemComentario->id, 'texto' => $comentario]);
 
         $itemEscala = Item::where('plantilla_id', $plantillaId)->where('clave', 't01')->firstOrFail();
-        $opcion = $itemEscala->opciones()->where('valor_numerico', 4)->firstOrFail();
+        $opcion = $itemEscala->opciones()->where('valor_numerico', $nota)->firstOrFail();
         $respuesta->detalles()->create(['item_id' => $itemEscala->id, 'opcion_id' => $opcion->id]);
     }
 
@@ -59,43 +58,51 @@ class InformeCualitativoTest extends TestCase
         $respuesta->detalles()->create(['item_id' => $item->id, 'texto' => $reflexion]);
     }
 
-    public function test_lista_comentarios_y_filtra_por_tipo_de_apreciacion(): void
+    public function test_lista_respuestas_con_estadisticas_y_filtra_por_nota_fuente_y_centro(): void
     {
         $antonia = $this->practica('Antonia Vega Muñoz');
         $pedro = $this->practica('Pedro Lagos Rivas');
-        $this->enviarInforme($antonia, 'Demostró gran autonomía en el equipo.');
+        $this->enviarInforme($antonia, 'Demostró gran autonomía en el equipo.', 4);
         $this->enviarPercepcion($pedro, 'Aprendí a comunicarme mejor con clientes.');
 
         $todos = $this->getJson('/api/coordinacion/informe-cualitativo')->assertOk();
-        $todos->assertJsonPath('filtros.tipo_apreciacion', null);
-        $this->assertCount(3, $todos->json('data')); // 2 textos + 1 escala clasificada
+        $todos->assertJsonPath('filtros.nota', null);
+        $this->assertCount(3, $todos->json('data'));
+        $this->assertSame(3, $todos->json('resumen.total'));
+        $this->assertSame(1, $todos->json('resumen.con_nota'));
+        $this->assertSame(4, $todos->json('resumen.promedio'));
+        $this->assertNotEmpty($todos->json('resumen.por_centro'));
 
-        $observaciones = $this->getJson('/api/coordinacion/informe-cualitativo?tipo_apreciacion=observacion')->assertOk();
-        $data = $observaciones->json('data');
-        $this->assertCount(2, $data);
-        $this->assertSame(['observacion', 'observacion'], array_column($data, 'tipo_apreciacion'));
-        $this->assertTrue(collect($data)->contains(fn ($fila) => $fila['respuesta'] === 'Demostró gran autonomía en el equipo.' && $fila['fuente'] === 'Informe confidencial'));
-        $this->assertTrue(collect($data)->contains(fn ($fila) => $fila['respuesta'] === 'Aprendí a comunicarme mejor con clientes.' && $fila['fuente'] === 'Percepción del centro'));
+        $soloNota4 = $this->getJson('/api/coordinacion/informe-cualitativo?nota=4')->assertOk();
+        $this->assertCount(1, $soloNota4->json('data'));
+        $this->assertSame(4, $soloNota4->json('data.0.nota'));
+        $this->assertSame('Informe confidencial', $soloNota4->json('data.0.fuente'));
 
-        $fortalezas = $this->getJson('/api/coordinacion/informe-cualitativo?tipo_apreciacion=fortaleza')->assertOk();
-        $this->assertCount(1, $fortalezas->json('data'));
-        $this->assertSame('fortaleza', $fortalezas->json('data.0.tipo_apreciacion'));
+        $soloEncuesta = $this->getJson('/api/coordinacion/informe-cualitativo?fuente=encuesta')->assertOk();
+        $this->assertCount(1, $soloEncuesta->json('data'));
+        $this->assertSame('Percepción del centro', $soloEncuesta->json('data.0.fuente'));
+        $this->assertStringContainsString('Aprendí', $soloEncuesta->json('data.0.respuesta'));
+
+        $centroId = $antonia->supervisor->centro_id;
+        $porCentro = $this->getJson('/api/coordinacion/informe-cualitativo?centro_id='.$centroId)->assertOk();
+        $this->assertTrue(collect($porCentro->json('data'))->every(fn ($f) => $f['centro_id'] === $centroId));
     }
 
     public function test_exporta_el_informe_cualitativo_filtrado(): void
     {
         $antonia = $this->practica('Antonia Vega Muñoz');
-        $this->enviarInforme($antonia, 'Buen desempeño profesional.');
+        $this->enviarInforme($antonia, 'Buen desempeño profesional.', 5);
 
-        $respuesta = $this->get('/api/coordinacion/informe-cualitativo/exportar?tipo_apreciacion=observacion');
+        $respuesta = $this->get('/api/coordinacion/informe-cualitativo/exportar?nota=5');
         $respuesta->assertOk();
         $this->assertStringContainsString('spreadsheetml', (string) $respuesta->headers->get('content-type'));
         $this->assertStringContainsString('informe_cualitativo_', (string) $respuesta->headers->get('content-disposition'));
     }
 
-    public function test_valida_tipo_de_apreciacion(): void
+    public function test_valida_filtros(): void
     {
-        $this->getJson('/api/coordinacion/informe-cualitativo?tipo_apreciacion=otra')->assertUnprocessable();
+        $this->getJson('/api/coordinacion/informe-cualitativo?nota=9')->assertUnprocessable();
+        $this->getJson('/api/coordinacion/informe-cualitativo?fuente=otra')->assertUnprocessable();
     }
 
     public function test_roles_no_autorizados_no_acceden(): void
