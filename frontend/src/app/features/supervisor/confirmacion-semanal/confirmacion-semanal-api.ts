@@ -14,10 +14,12 @@ export interface DiaRegistrado {
   fecha: string;
   hora_entrada: string | null;
   hora_salida: string | null;
+  categoria_horas: 'presencial' | 'autonoma' | null;
   horas: number;
   actividades: string | null;
   justificacion: string | null;
   validacion: Validacion | null;
+  decisiones: Array<{ validacion: Validacion; supervisor: string | null; fecha_hora: string }>;
 }
 
 export interface SemanaPorConfirmar {

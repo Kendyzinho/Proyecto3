@@ -64,6 +64,8 @@ class Hu08PruebaSeeder extends Seeder
                     'periodo_id' => $periodo->id,
                     'cumple_prerrequisito' => true,
                     'horas_requeridas' => $tipo->horas_requeridas,
+                    'horas_presenciales_requeridas' => $tipo->horas_presenciales_requeridas,
+                    'horas_autonomas_requeridas' => $tipo->horas_autonomas_requeridas,
                     'created_at' => $ahora,
                     'updated_at' => $ahora,
                 ]);

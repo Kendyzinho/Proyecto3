@@ -33,6 +33,19 @@ class FichaEstudianteController extends Controller
             return max(0, (int) (($salida - $entrada) / 60));
         });
         $horasRequeridas = (int) ($practica->habilitacion->horas_requeridas ?? 0);
+        $horasPresencialesRequeridas = (int) ($practica->habilitacion->horas_presenciales_requeridas ?? $horasRequeridas);
+        $horasAutonomasRequeridas = (int) ($practica->habilitacion->horas_autonomas_requeridas ?? 0);
+        $minutosPorCategoria = fn (string $categoria) => $registros->where('validacion', 'confirmado')
+            ->where('categoria_horas', $categoria)
+            ->sum(function ($registro) {
+                if (! $registro->hora_entrada || ! $registro->hora_salida) return 0;
+                $entrada = strtotime('2000-01-01 '.substr((string) $registro->hora_entrada, 0, 8));
+                $salida = strtotime('2000-01-01 '.substr((string) $registro->hora_salida, 0, 8));
+
+                return max(0, (int) (($salida - $entrada) / 60));
+            });
+        $minutosPresenciales = $minutosPorCategoria('presencial');
+        $minutosAutonomos = $minutosPorCategoria('autonoma');
         $dictamen = $practica->dictamenes->sortByDesc('fecha')->first();
         $visitas = DB::table('visita_practica as relacion')
             ->join('visitas_tecnicas as visita', 'visita.id', '=', 'relacion.visita_id')
@@ -77,10 +90,22 @@ class FichaEstudianteController extends Controller
             ],
             'bitacora' => [
                 'horas_requeridas' => $horasRequeridas,
+                'horas_presenciales_requeridas' => $horasPresencialesRequeridas,
+                'horas_autonomas_requeridas' => $horasAutonomasRequeridas,
                 'minutos_confirmados' => $minutosConfirmados,
                 'horas_confirmadas' => round($minutosConfirmados / 60, 2),
                 'porcentaje_avance' => $horasRequeridas > 0
                     ? min(100, round($minutosConfirmados / ($horasRequeridas * 60) * 100, 1))
+                    : 0,
+                'minutos_presenciales_confirmados' => $minutosPresenciales,
+                'horas_presenciales_confirmadas' => round($minutosPresenciales / 60, 2),
+                'porcentaje_avance_presencial' => $horasPresencialesRequeridas > 0
+                    ? min(100, round($minutosPresenciales / ($horasPresencialesRequeridas * 60) * 100, 1))
+                    : 0,
+                'minutos_autonomos_confirmados' => $minutosAutonomos,
+                'horas_autonomas_confirmadas' => round($minutosAutonomos / 60, 2),
+                'porcentaje_avance_autonomo' => $horasAutonomasRequeridas > 0
+                    ? min(100, round($minutosAutonomos / ($horasAutonomasRequeridas * 60) * 100, 1))
                     : 0,
                 'jornadas' => $registros->count(),
             ],

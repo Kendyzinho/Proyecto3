@@ -9,8 +9,10 @@ export const MENUS_POR_ROL: Record<Rol, OpcionMenu[]> = {
     { texto: 'Solicitudes', icono: 'inbox', ruta: '/coordinacion/solicitudes' },
     { texto: 'Visitas', icono: 'event', ruta: '/coordinacion/visitas' },
     { texto: 'Informes confidenciales', icono: 'assignment', ruta: '/coordinacion/informes' },
+    { texto: 'Dictamen final', icono: 'gavel', ruta: '/coordinacion/dictamenes' },
     { texto: 'Centros de práctica', icono: 'domain', ruta: '/coordinacion/centros' },
     { texto: 'Documentos', icono: 'description', ruta: '/coordinacion/documentos' },
+    { texto: 'Estadísticas de acreditación', icono: 'bar_chart', ruta: '/coordinacion/estadisticas-acreditacion' },
   ],
   secretaria: [
     { texto: 'Inicio', icono: 'home', ruta: '/secretaria' },
@@ -30,8 +32,10 @@ export const MENUS_POR_ROL: Record<Rol, OpcionMenu[]> = {
     { texto: 'Usuarios', icono: 'group', ruta: '/jefatura/usuarios' },
     { texto: 'Nómina de estudiantes', icono: 'table_view', ruta: '/jefatura/nomina' },
     { texto: 'Documentos', icono: 'description', ruta: '/jefatura/documentos' },
+    { texto: 'Informe cualitativo', icono: 'forum', ruta: '/jefatura/informe-cualitativo' },
     { texto: 'Visación y actas', icono: 'verified', ruta: '/jefatura/actas' },
     { texto: 'Mallas y prácticas', icono: 'account_tree', ruta: '/jefatura/mallas' },
+    { texto: 'Estadísticas de acreditación', icono: 'bar_chart', ruta: '/jefatura/estadisticas-acreditacion' },
   ],
   estudiante: [
     { texto: 'Inicio', icono: 'home', ruta: '/estudiante' },

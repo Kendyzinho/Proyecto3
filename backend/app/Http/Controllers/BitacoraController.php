@@ -27,11 +27,13 @@ class BitacoraController extends Controller
             'tipo' => ['required', Rule::in(['jornada', 'inasistencia'])],
             'hora_entrada' => ['required_if:tipo,jornada', 'nullable', 'date_format:H:i'],
             'hora_salida' => ['required_if:tipo,jornada', 'nullable', 'date_format:H:i', 'after:hora_entrada'],
+            'categoria_horas' => ['required_if:tipo,jornada', 'nullable', Rule::in(['presencial', 'autonoma'])],
             'actividades' => ['required_if:tipo,jornada', 'nullable', 'string', 'max:5000', 'regex:/\S/u'],
             'justificacion' => ['required_if:tipo,inasistencia', 'nullable', 'string', 'max:3000', 'regex:/\S/u'],
             'recuperacion_programada' => ['required_if:tipo,inasistencia', 'nullable', 'date_format:Y-m-d'],
         ], [
             'hora_salida.after' => 'La hora de salida debe ser posterior a la hora de entrada.',
+            'categoria_horas.in' => 'Elige si las horas corresponden a trabajo presencial o autónomo.',
             'actividades.regex' => 'Describe las actividades realizadas.',
             'justificacion.regex' => 'Escribe el motivo de la inasistencia.',
         ]);

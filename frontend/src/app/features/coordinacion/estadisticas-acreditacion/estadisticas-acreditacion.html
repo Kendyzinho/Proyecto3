@@ -1,0 +1,48 @@
+<p class="migas">Acreditación <span aria-hidden="true">/</span> Indicadores</p>
+<div class="encabezado-pagina">
+  <div><h1>Estadísticas para acreditación</h1><p>Indicadores agregados del proceso de prácticas.</p></div>
+  <button matButton="filled" type="button" [disabled]="!datos() || exportando()" (click)="exportar()">
+    <mat-icon>download</mat-icon>{{ exportando() ? 'Exportando…' : 'Exportar métricas' }}
+  </button>
+</div>
+
+<section class="filtros" aria-label="Filtro de período">
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>Período académico</mat-label>
+    <mat-select [value]="periodoId()" (selectionChange)="cambiarPeriodo($event.value)">
+      @for (p of periodos(); track p.id) { <mat-option [value]="p.id">{{ p.nombre }}</mat-option> }
+    </mat-select>
+  </mat-form-field>
+  @if (periodo()) { <span>Período seleccionado: <strong>{{ periodo()?.nombre }}</strong></span> }
+</section>
+
+@if (error(); as mensaje) { <div class="aviso" role="alert">{{ mensaje }}</div> }
+@if (cargando()) { <p class="estado" role="status">Cargando indicadores…</p> }
+@if (datos(); as d) {
+  <section class="resumen" aria-label="Resumen del período">
+    <article><span>Prácticas formalizadas</span><strong>{{ d.resumen.practicas_formalizadas }}</strong></article>
+    <article><span>Encuestas enviadas</span><strong>{{ d.resumen.encuestas_enviadas }}</strong><small>Cobertura {{ d.resumen.cobertura_encuesta_porcentaje }}%</small></article>
+    <article><span>Dictámenes finales</span><strong>{{ d.resumen.dictamenes_finales }}</strong><small>{{ d.resumen.dictamenes_pendientes }} pendientes</small></article>
+  </section>
+  <div class="graficos">
+    <section class="tarjeta"><h2>Prácticas remuneradas</h2><p class="valor">{{ d.remuneracion.porcentaje_si }}% sí</p>
+      <div class="barra"><span [style.width]="ancho(d.remuneracion.porcentaje_si)"></span></div>
+      <p>{{ d.remuneracion.si }} sí · {{ d.remuneracion.no }} no · {{ d.remuneracion.sin_respuesta }} sin respuesta</p>
+      <small>Porcentaje calculado sobre {{ d.remuneracion.respuestas_validas }} respuestas válidas.</small>
+    </section>
+    <section class="tarjeta"><h2>Distribución por modalidad</h2>
+      @for (item of d.modalidades; track item.clave) { <div class="fila-grafico"><div><span>{{ item.nombre }}</span><strong>{{ item.cantidad }} · {{ item.porcentaje }}%</strong></div><div class="barra"><span [style.width]="ancho(item.porcentaje)"></span></div></div> }
+      @if (d.resumen.practicas_formalizadas === 0) { <p>Sin prácticas formalizadas en este período.</p> }
+    </section>
+    <section class="tarjeta"><h2>Áreas de desempeño reportadas</h2>
+      @for (item of d.areas; track item.nombre) { <div class="fila-grafico"><div><span>{{ item.nombre }}</span><strong>{{ item.cantidad }} · {{ item.porcentaje }}%</strong></div><div class="barra"><span [style.width]="ancho(item.porcentaje)"></span></div></div> }
+      @if (d.areas.length === 0) { <p>Aún no hay encuestas enviadas con áreas reportadas.</p> }
+      <small>Admite selección múltiple; los porcentajes pueden sumar más de 100%.</small>
+    </section>
+    <section class="tarjeta"><h2>Tasa de reprobación</h2><p class="valor">{{ d.reprobacion.porcentaje }}%</p>
+      <div class="barra barra--alerta"><span [style.width]="ancho(d.reprobacion.porcentaje)"></span></div>
+      <p>{{ d.reprobacion.reprobadas }} reprobadas de {{ d.reprobacion.total }} dictámenes finales · {{ d.reprobacion.pendientes }} sin dictamen.</p>
+    </section>
+  </div>
+  <p class="nota">Las métricas consideran prácticas confirmadas, en curso o finalizadas, agrupadas por el período de su habilitación. Las encuestas y dictámenes pendientes no se cuentan como respuestas negativas.</p>
+}

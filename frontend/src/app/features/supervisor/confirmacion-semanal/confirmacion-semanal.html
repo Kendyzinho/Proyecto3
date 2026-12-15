@@ -48,7 +48,7 @@
                 <span>Aviso de inasistencia</span>
                 <p>{{ d.justificacion }}</p>
               } @else {
-                <span>{{ d.hora_entrada ?? '—' }} a {{ d.hora_salida ?? '—' }} ({{ d.horas }} h)</span>
+                <span>{{ d.hora_entrada ?? '—' }} a {{ d.hora_salida ?? '—' }} ({{ d.horas }} h; {{ d.categoria_horas === 'autonoma' ? 'autónomas' : 'presenciales' }})</span>
                 @if (d.actividades) {
                   <p>{{ d.actividades }}</p>
                 }
@@ -63,6 +63,9 @@
                 <mat-button-toggle value="confirmado">Confirmar</mat-button-toggle>
                 <mat-button-toggle value="rechazado">Rechazar</mat-button-toggle>
               </mat-button-toggle-group>
+            }
+            @for (decision of d.decisiones; track $index) {
+              <small class="decision-historica">Decisión anterior: {{ decision.validacion === 'rechazado' ? 'Rechazado' : 'Confirmado' }} por {{ decision.supervisor || 'el supervisor' }} · {{ decision.fecha_hora | date:'dd/MM/yyyy HH:mm' }}</small>
             }
           </li>
         }

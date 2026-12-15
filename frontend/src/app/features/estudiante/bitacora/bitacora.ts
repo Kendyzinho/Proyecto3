@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -11,11 +12,11 @@ import { MatSelectModule } from '@angular/material/select';
 
 import { PROVEEDORES_FECHA, fechaIso } from '../../../core/i18n/fechas';
 import { BitacoraApi } from './bitacora-api';
-import { GuardarJornada, InformarInasistencia, PracticaBitacora, RegistroDiario, TipoRegistroDiario } from './bitacora.model';
+import { CategoriaHoras, GuardarJornada, InformarInasistencia, PracticaBitacora, PracticaBitacoraDetalle, RegistroDiario, TipoRegistroDiario } from './bitacora.model';
 
 @Component({
   selector: 'app-bitacora',
-  imports: [FormsModule, MatButtonModule, MatDatepickerModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressBarModule, MatSelectModule],
+  imports: [DatePipe, FormsModule, MatButtonModule, MatDatepickerModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressBarModule, MatSelectModule],
   // Mismo calendario en español que el resto del sistema
   providers: PROVEEDORES_FECHA,
   templateUrl: './bitacora.html',
@@ -24,7 +25,7 @@ import { GuardarJornada, InformarInasistencia, PracticaBitacora, RegistroDiario,
 export class Bitacora {
   private readonly api = inject(BitacoraApi);
   readonly practicas = signal<PracticaBitacora[]>([]);
-  readonly practica = signal<(PracticaBitacora & { registros: RegistroDiario[] }) | null>(null);
+  readonly practica = signal<PracticaBitacoraDetalle | null>(null);
   readonly cargando = signal(true);
   readonly guardando = signal(false);
   readonly error = signal('');
@@ -37,6 +38,7 @@ export class Bitacora {
   fecha: string | Date = fechaLocal();
   horaEntrada = '';
   horaSalida = '';
+  categoriaHoras: CategoriaHoras = 'presencial';
   actividades = '';
   justificacion = '';
   recuperacionProgramada: string | Date = '';
@@ -82,6 +84,7 @@ export class Bitacora {
       this.modo.set('jornada');
       this.horaEntrada = registro.hora_entrada ?? '';
       this.horaSalida = registro.hora_salida ?? '';
+      this.categoriaHoras = registro.categoria_horas ?? 'presencial';
       this.actividades = registro.actividades ?? '';
     }
     this.limpiarAvisos();
@@ -99,7 +102,7 @@ export class Bitacora {
     if (!practica || this.practicaId === null || this.guardando()) return;
 
     const datos: GuardarJornada | InformarInasistencia = this.modo() === 'jornada'
-      ? { tipo: 'jornada', hora_entrada: this.horaEntrada, hora_salida: this.horaSalida, actividades: this.actividades.trim() }
+      ? { tipo: 'jornada', hora_entrada: this.horaEntrada, hora_salida: this.horaSalida, categoria_horas: this.categoriaHoras, actividades: this.actividades.trim() }
       : { tipo: 'inasistencia', justificacion: this.justificacion.trim(), recuperacion_programada: fechaIso(this.recuperacionProgramada) };
 
     this.guardando.set(true);
@@ -169,6 +172,7 @@ export class Bitacora {
     this.fecha = fechaLocal();
     this.horaEntrada = '';
     this.horaSalida = '';
+    this.categoriaHoras = 'presencial';
     this.actividades = '';
     this.justificacion = '';
     this.recuperacionProgramada = '';

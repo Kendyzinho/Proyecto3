@@ -8,6 +8,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTabsModule } from '@angular/material/tabs';
 
 import { iniciales } from '../../../shared/marco/marco';
+import { FichaEstudiante } from '../../coordinacion/ficha-estudiante/ficha-estudiante';
 import { descargar } from '../nomina/nomina-api';
 import { AcuerdoCentro } from './acuerdo-centro';
 import {
@@ -62,6 +63,16 @@ export class Documentos {
 
   protected elegir(practica: PracticaPorFormalizar): void {
     this.api.detalle(practica.id).subscribe((detalle) => this.detalle.set(detalle));
+  }
+
+  // La Secretaría consulta la ficha desde la práctica seleccionada; la ficha no ofrece acciones de edición.
+  protected verFicha(practicaId: number): void {
+    this.dialogo.open(FichaEstudiante, {
+      data: practicaId,
+      width: '820px',
+      maxWidth: 'calc(100vw - 24px)',
+      maxHeight: '94dvh',
+    });
   }
 
   protected filtrarSinAcuerdo(solo: boolean): void {

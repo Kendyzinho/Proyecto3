@@ -29,7 +29,7 @@ class BitacoraService
         return Practica::query()
             ->conEstado(self::ESTADOS_CONSULTABLES)
             ->whereHas('habilitacion', fn ($q) => $q->where('estudiante_id', $estudiante->id))
-            ->with(['habilitacion.tipoPractica', 'supervisor.centro', 'registrosDiarios'])
+            ->with(['habilitacion.tipoPractica', 'supervisor.centro', 'registrosDiarios.decisiones.supervisor'])
             ->orderByDesc('fecha_inicio')->orderByDesc('id')
             ->get()
             ->map(fn (Practica $practica) => $this->serializarPractica($practica));
@@ -38,7 +38,7 @@ class BitacoraService
     public function detalle(User $usuario, int $practicaId): array
     {
         $practica = $this->buscarPropia($usuario, $practicaId);
-        $practica->loadMissing(['habilitacion.tipoPractica', 'supervisor.centro', 'registrosDiarios']);
+        $practica->loadMissing(['habilitacion.tipoPractica', 'supervisor.centro', 'registrosDiarios.decisiones.supervisor']);
 
         return $this->serializarPractica($practica, incluirRegistros: true);
     }
@@ -61,6 +61,7 @@ class BitacoraService
                 'hora_entrada' => $datos['hora_entrada'],
                 'hora_salida' => $datos['hora_salida'],
                 'actividades' => trim($datos['actividades']),
+                'categoria_horas' => $datos['categoria_horas'],
                 // null = pendiente de revisión por el supervisor en HU-26.
                 'validacion' => null,
                 'justificacion' => null,
@@ -117,6 +118,7 @@ class BitacoraService
                 'hora_entrada' => null,
                 'hora_salida' => null,
                 'actividades' => null,
+                'categoria_horas' => null,
                 'validacion' => null,
                 'justificacion' => trim($datos['justificacion']),
                 // Se conserva el primer aviso cuando el supervisor rechaza y el estudiante corrige.
@@ -261,8 +263,13 @@ class BitacoraService
     private function serializarPractica(Practica $practica, bool $incluirRegistros = false): array
     {
         $registros = $practica->registrosDiarios->sortByDesc(fn (RegistroDiario $registro) => $registro->fecha->toDateString())->values();
-        $minutos = $registros->where('validacion', 'confirmado')->sum(fn (RegistroDiario $registro) => $this->minutos($registro));
+        $confirmados = $registros->where('validacion', 'confirmado');
+        $minutos = $confirmados->sum(fn (RegistroDiario $registro) => $this->minutos($registro));
+        $minutosPresenciales = $confirmados->where('categoria_horas', 'presencial')->sum(fn (RegistroDiario $registro) => $this->minutos($registro));
+        $minutosAutonomos = $confirmados->where('categoria_horas', 'autonoma')->sum(fn (RegistroDiario $registro) => $this->minutos($registro));
         $requeridas = (int) ($practica->habilitacion->horas_requeridas ?? 0);
+        $requeridasPresenciales = (int) ($practica->habilitacion->horas_presenciales_requeridas ?? $requeridas);
+        $requeridasAutonomas = (int) ($practica->habilitacion->horas_autonomas_requeridas ?? 0);
 
         $datos = [
             'id' => $practica->id,
@@ -272,9 +279,17 @@ class BitacoraService
             'fecha_inicio' => $practica->fecha_inicio?->toDateString(),
             'fecha_fin' => $practica->fecha_fin?->toDateString(),
             'horas_requeridas' => $requeridas,
+            'horas_presenciales_requeridas' => $requeridasPresenciales,
+            'horas_autonomas_requeridas' => $requeridasAutonomas,
             'minutos_confirmados' => $minutos,
             'horas_confirmadas' => round($minutos / 60, 2),
+            'minutos_presenciales_confirmados' => $minutosPresenciales,
+            'horas_presenciales_confirmadas' => round($minutosPresenciales / 60, 2),
+            'minutos_autonomos_confirmados' => $minutosAutonomos,
+            'horas_autonomas_confirmadas' => round($minutosAutonomos / 60, 2),
             'porcentaje_avance' => $requeridas > 0 ? min(100, round($minutos / ($requeridas * 60) * 100, 1)) : 0,
+            'porcentaje_avance_presencial' => $requeridasPresenciales > 0 ? min(100, round($minutosPresenciales / ($requeridasPresenciales * 60) * 100, 1)) : 0,
+            'porcentaje_avance_autonomo' => $requeridasAutonomas > 0 ? min(100, round($minutosAutonomos / ($requeridasAutonomas * 60) * 100, 1)) : 0,
             'puede_registrar' => in_array($practica->historiales()->value('estado_nuevo'), self::ESTADOS_EDITABLES, true)
                 && $practica->fecha_inicio !== null && $practica->fecha_fin !== null
                 && today()->greaterThanOrEqualTo($practica->fecha_inicio)
@@ -306,6 +321,7 @@ class BitacoraService
             'hora_entrada' => $registro->hora_entrada ? substr((string) $registro->hora_entrada, 0, 5) : null,
             'hora_salida' => $registro->hora_salida ? substr((string) $registro->hora_salida, 0, 5) : null,
             'actividades' => $registro->actividades,
+            'categoria_horas' => $registro->categoria_horas,
             'validacion' => $registro->validacion ?? 'pendiente',
             'justificacion' => $registro->justificacion,
             'fecha_justificacion' => $registro->fecha_justificacion?->toIso8601String(),
@@ -317,6 +333,11 @@ class BitacoraService
                 ->exists(),
             'horas' => round($this->minutos($registro) / 60, 2),
             'editable' => $registro->validacion !== 'confirmado',
+            'decisiones' => $registro->decisiones->map(fn ($decision) => [
+                'validacion' => $decision->validacion,
+                'supervisor' => $decision->supervisor?->nombre,
+                'fecha_hora' => $decision->fecha_hora?->toIso8601String(),
+            ])->values()->all(),
         ];
     }
 

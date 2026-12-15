@@ -161,7 +161,7 @@ class PresentacionDemoSeeder extends Seeder
             ->whereNull('tp.fecha_baja')
             ->whereNotNull('m.vigente_desde')
             ->orderBy('tp.id')
-            ->select('tp.id', 'tp.horas_requeridas')
+            ->select('tp.id', 'tp.horas_requeridas', 'tp.horas_presenciales_requeridas', 'tp.horas_autonomas_requeridas')
             ->first();
 
         if (! $tipo) {
@@ -304,7 +304,13 @@ class PresentacionDemoSeeder extends Seeder
     {
         $habilitacion = DB::table('habilitaciones')->updateOrInsert(
             ['estudiante_id' => $estudiante->ficha->id, 'tipo_practica_id' => $tipo->id, 'periodo_id' => $periodoId],
-            ['cumple_prerrequisito' => true, 'horas_requeridas' => $tipo->horas_requeridas, 'updated_at' => now(), 'created_at' => now()],
+            [
+                'cumple_prerrequisito' => true,
+                'horas_requeridas' => $tipo->horas_requeridas,
+                'horas_presenciales_requeridas' => $tipo->horas_presenciales_requeridas,
+                'horas_autonomas_requeridas' => $tipo->horas_autonomas_requeridas,
+                'updated_at' => now(), 'created_at' => now(),
+            ],
         );
 
         return (int) DB::table('habilitaciones')

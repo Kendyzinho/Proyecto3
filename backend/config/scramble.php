@@ -50,22 +50,16 @@ return [
         /*
          * API version.
          */
-        'version' => env('API_VERSION', '2.0.0'),
+        'version' => env('API_VERSION', '0.0.1'),
 
         /*
          * Description rendered on the home page of the API documentation (`/docs/api`).
          */
-        'description' => <<<'MD'
-API del Sistema de Gestión de Prácticas de Diseño Multimedia (Universidad de Tarapacá), Release 2.
-
-**Autenticación:** `POST /api/login` con `email` y `password` devuelve un `token`. Las demás rutas lo piden en la cabecera `Authorization: Bearer <token>`. Cada ruta indica qué perfiles la usan; un perfil distinto recibe 403.
-
-**Cuentas de prueba** (clave `password`): `secretaria@uta.cl`, `coordinadora@uta.cl`, `jefe@uta.cl`, `estudiante@alumnos.uta.cl` (estudiante) y `sparedes@example.test` (supervisor).
-MD,
+        'description' => '',
     ],
 
     'ui' => [
-        'title' => 'API Sistema de Gestión de Prácticas',
+        'title' => null,
     ],
 
     /*
@@ -124,11 +118,7 @@ MD,
      * ],
      * ```
      */
-    // El enlace de pruebas (Tailscale, FRONTEND_URL) pasa /api al backend; el local sirve para desarrollar
-    'servers' => [
-        'Enlace de pruebas' => rtrim((string) env('FRONTEND_URL', 'http://localhost:4200'), '/').'/api',
-        'Local' => 'http://localhost:8000/api',
-    ],
+    'servers' => null,
 
     /**
      * Determines how Scramble stores the descriptions of enum cases.
@@ -210,6 +200,5 @@ MD,
      * ],
      */
     // 'security_strategy' => \Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy::class,
-    // Las rutas con auth:sanctum quedan documentadas con token Bearer y su respuesta 401
-    'security_strategy' => \Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy::class,
+    'security_strategy' => null,
 ];

@@ -22,30 +22,30 @@ class PercepcionCentroSeeder extends Seeder
 
             $likertSatisfaccion = ['1 — Nada satisfecho/a', '2', '3', '4', '5 — Muy satisfecho/a'];
             $preguntas = [
-                ['satisfaccion_practica', '¿Qué tan satisfecho/a está con su práctica en general?', 'escala', true, $likertSatisfaccion],
-                ['satisfaccion_productos', '¿Qué tan satisfecho/a está con la calidad de los productos o resultados de su trabajo?', 'escala', true, $likertSatisfaccion],
-                ['satisfaccion_trato', '¿Qué tan satisfecho/a está con el trato recibido en el centro de práctica?', 'escala', true, $likertSatisfaccion],
-                ['remuneracion', '¿Recibió pago o remuneración durante su práctica?', 'unica', true, ['Sí', 'No']],
-                ['movilizacion', '¿Recibió ayuda para movilización?', 'unica', true, ['Sí', 'No', 'No era necesario por la distancia']],
-                ['alimentacion', '¿Recibió ayuda para alimentación?', 'unica', true, ['Sí', 'No', 'No era necesario por la distancia']],
-                ['actividades_ajenas', '¿Realizó actividades ajenas a Diseño y Multimedia?', 'unica', true, ['Sí', 'No']],
-                ['detalle_actividades_ajenas', 'Si respondió Sí, especifique las actividades ajenas realizadas.', 'texto', false, []],
-                ['labores_principales', '¿En qué labores participó principalmente? (Puede seleccionar más de una.)', 'varias', true, ['Diseño gráfico y diagramación', 'Fotografía profesional', 'Producción audiovisual', 'Animación digital', 'Diseño y desarrollo web', 'Publicidad y marketing digital', 'Branding', 'Otros (especificar)']],
-                ['labores_otros_detalle', 'Si seleccionó “Otros”, especifique.', 'texto', false, []],
-                ['ambiente_laboral', '¿Cómo calificaría el ambiente laboral del centro?', 'escala', true, ['1 — Muy malo', '2', '3', '4', '5 — Excelente']],
-                ['comunicacion_equipo', '¿Cómo fue la comunicación con el equipo de trabajo?', 'escala', true, ['1 — Nada fluida y muy poco clara', '2', '3', '4', '5 — Muy fluida y clara']],
-                ['valoracion_aportes', '¿En qué medida fueron valorados sus aportes?', 'escala', true, ['1 — No los valoraron', '2', '3', '4', '5 — Los valoraron mucho']],
-                ['aprendizajes', '¿Cuánto aprendió durante su práctica?', 'escala', true, ['1 — No aprendí nada', '2', '3', '4', '5 — Aprendí mucho']],
-                ['habilidades_tecnicas', '¿Qué habilidades técnicas desarrolló o fortaleció?', 'texto', true, []],
-                ['habilidades_interpersonales', '¿Qué habilidades interpersonales desarrolló o fortaleció?', 'texto', true, []],
-                ['reflexion_practica', '¿Cuál es su principal reflexión sobre la experiencia de práctica?', 'texto', true, []],
+                ['satisfaccion_practica', '¿Qué tan satisfecho/a está con su práctica en general?', 'escala', true, $likertSatisfaccion, 'fortaleza'],
+                ['satisfaccion_productos', '¿Qué tan satisfecho/a está con la calidad de los productos o resultados de su trabajo?', 'escala', true, $likertSatisfaccion, 'fortaleza'],
+                ['satisfaccion_trato', '¿Qué tan satisfecho/a está con el trato recibido en el centro de práctica?', 'escala', true, $likertSatisfaccion, 'fortaleza'],
+                ['remuneracion', '¿Recibió pago o remuneración durante su práctica?', 'unica', true, ['Sí', 'No'], 'observacion'],
+                ['movilizacion', '¿Recibió ayuda para movilización?', 'unica', true, ['Sí', 'No', 'No era necesario por la distancia'], 'observacion'],
+                ['alimentacion', '¿Recibió ayuda para alimentación?', 'unica', true, ['Sí', 'No', 'No era necesario por la distancia'], 'observacion'],
+                ['actividades_ajenas', '¿Realizó actividades ajenas a Diseño y Multimedia?', 'unica', true, ['Sí', 'No'], 'debilidad'],
+                ['detalle_actividades_ajenas', 'Si respondió Sí, especifique las actividades ajenas realizadas.', 'texto', false, [], 'debilidad'],
+                ['labores_principales', '¿En qué labores participó principalmente? (Puede seleccionar más de una.)', 'varias', true, ['Diseño gráfico y diagramación', 'Fotografía profesional', 'Producción audiovisual', 'Animación digital', 'Diseño y desarrollo web', 'Publicidad y marketing digital', 'Branding', 'Otros (especificar)'], 'observacion'],
+                ['labores_otros_detalle', 'Si seleccionó “Otros”, especifique.', 'texto', false, [], 'observacion'],
+                ['ambiente_laboral', '¿Cómo calificaría el ambiente laboral del centro?', 'escala', true, ['1 — Muy malo', '2', '3', '4', '5 — Excelente'], 'fortaleza'],
+                ['comunicacion_equipo', '¿Cómo fue la comunicación con el equipo de trabajo?', 'escala', true, ['1 — Nada fluida y muy poco clara', '2', '3', '4', '5 — Muy fluida y clara'], 'fortaleza'],
+                ['valoracion_aportes', '¿En qué medida fueron valorados sus aportes?', 'escala', true, ['1 — No los valoraron', '2', '3', '4', '5 — Los valoraron mucho'], 'fortaleza'],
+                ['aprendizajes', '¿Cuánto aprendió durante su práctica?', 'escala', true, ['1 — No aprendí nada', '2', '3', '4', '5 — Aprendí mucho'], 'fortaleza'],
+                ['habilidades_tecnicas', '¿Qué habilidades técnicas desarrolló o fortaleció?', 'texto', true, [], 'fortaleza'],
+                ['habilidades_interpersonales', '¿Qué habilidades interpersonales desarrolló o fortaleció?', 'texto', true, [], 'fortaleza'],
+                ['reflexion_practica', '¿Cuál es su principal reflexión sobre la experiencia de práctica?', 'texto', true, [], 'observacion'],
             ];
 
-            foreach ($preguntas as $indice => [$clave, $enunciado, $tipo, $obligatorio, $opciones]) {
+            foreach ($preguntas as $indice => [$clave, $enunciado, $tipo, $obligatorio, $opciones, $tipoApreciacion]) {
                 $itemId = DB::table('items')->where('plantilla_id', $plantillaId)->where('clave', $clave)->value('id');
                 $itemDatos = [
                     'plantilla_id' => $plantillaId, 'clave' => $clave, 'enunciado' => $enunciado,
-                    'tipo_respuesta' => $tipo, 'obligatorio' => $obligatorio, 'orden' => $indice + 1,
+                    'tipo_respuesta' => $tipo, 'obligatorio' => $obligatorio, 'tipo_apreciacion' => $tipoApreciacion, 'orden' => $indice + 1,
                     'updated_at' => now(),
                 ];
                 if ($itemId) {

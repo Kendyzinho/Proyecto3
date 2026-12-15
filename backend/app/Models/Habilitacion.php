@@ -12,8 +12,26 @@ class Habilitacion extends Model
 
     protected $fillable = [
         'carga_id', 'estudiante_id', 'tipo_practica_id', 'periodo_id', 'cumple_prerrequisito',
-        'horas_requeridas', 'fecha_induccion', 'observacion',
+        'horas_requeridas', 'horas_presenciales_requeridas', 'horas_autonomas_requeridas', 'fecha_induccion', 'observacion',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Habilitacion $habilitacion): void {
+            $tipo = TipoPractica::find($habilitacion->tipo_practica_id);
+            $presenciales = (int) ($tipo?->horas_presenciales_requeridas ?? 0);
+            $autonomas = (int) ($tipo?->horas_autonomas_requeridas ?? 0);
+
+            // Los clientes antiguos solo guardaban el total: se conserva como presencial.
+            if ($presenciales + $autonomas === 0) {
+                $presenciales = (int) ($habilitacion->horas_requeridas ?? $tipo?->horas_requeridas ?? 0);
+            }
+
+            $habilitacion->horas_presenciales_requeridas ??= $presenciales;
+            $habilitacion->horas_autonomas_requeridas ??= $autonomas;
+            $habilitacion->horas_requeridas ??= $presenciales + $autonomas;
+        });
+    }
 
     protected function casts(): array
     {
