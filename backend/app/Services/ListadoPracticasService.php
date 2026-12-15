@@ -74,7 +74,8 @@ class ListadoPracticasService
         $estado = match (true) {
             $practica->alertas->isNotEmpty() => 'posible_abandono',
             $historico === 'en_curso' => 'en_curso',
-            $historico === 'confirmada' => 'por_iniciar',
+            // Ningún proceso pasa la práctica a en_curso: una confirmada ya empezó si llegó su fecha de inicio
+            $historico === 'confirmada' => $practica->fecha_inicio && $practica->fecha_inicio->lte(today()) ? 'en_curso' : 'por_iniciar',
             default => $historico,
         };
 

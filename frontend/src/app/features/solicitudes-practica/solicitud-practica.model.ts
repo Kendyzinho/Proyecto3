@@ -7,9 +7,6 @@ export interface HorarioPropuesto {
   modalidad: ModalidadPractica | '';
   fechaInicio: string;
   fechaTermino: string;
-  dias: string[];
-  horaDesde: string;
-  horaHasta: string;
 }
 
 export interface SolicitudPractica {

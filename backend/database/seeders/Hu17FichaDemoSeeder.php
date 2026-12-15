@@ -111,7 +111,7 @@ class Hu17FichaDemoSeeder extends Seeder
             );
 
             $centro = CentroPractica::query()->updateOrCreate(
-                ['rut' => '76.234.567-8'],
+                ['rut' => '76.234.567-6'],
                 [
                     'razon_social' => 'Centro de Innovación Audiovisual de Arica (Demo)',
                     'nombre' => 'Centro de Innovación Audiovisual',

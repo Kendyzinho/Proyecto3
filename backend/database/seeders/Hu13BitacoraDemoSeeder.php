@@ -91,7 +91,7 @@ class Hu13BitacoraDemoSeeder extends Seeder
             );
 
             $centro = CentroPractica::query()->updateOrCreate(
-                ['rut' => '76.223.456-0'],
+                ['rut' => '76.223.456-4'],
                 [
                     'razon_social' => 'Estudio Horizonte Digital SpA (Demo)',
                     'nombre' => 'Estudio Horizonte Digital',

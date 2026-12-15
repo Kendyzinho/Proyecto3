@@ -14,8 +14,6 @@ import { CentroPractica, SupervisorCentro } from '../../coordinacion/centros-pra
 import { SolicitudFormulario, SolicitudPractica } from '../../solicitudes-practica/solicitud-practica.model';
 import { SolicitudesPracticaService } from '../../solicitudes-practica/solicitudes-practica.service';
 
-const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
-
 @Component({
   selector: 'app-solicitud-estudiante',
   imports: [CommonModule, FormsModule, MatButtonModule, MatDatepickerModule, MatFormFieldModule, MatIconModule, MatInputModule, MatRadioModule, MatSelectModule],
@@ -26,7 +24,6 @@ const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 export class SolicitudEstudiante {
   protected readonly service = inject(SolicitudesPracticaService);
   protected readonly centros = this.service.centros;
-  protected readonly dias = DIAS;
   protected readonly hoy = new Date().toISOString().slice(0, 10);
   // El calendario entrega un Date; el formulario guarda las fechas como texto "2026-12-01"
   protected readonly fechaIso = fechaIso;
@@ -109,12 +106,6 @@ export class SolicitudEstudiante {
     this.limpiarSupervisor();
   }
 
-  protected alternarDia(dia: string): void {
-    this.formulario.horario.dias = this.formulario.horario.dias.includes(dia)
-      ? this.formulario.horario.dias.filter((item) => item !== dia)
-      : [...this.formulario.horario.dias, dia];
-  }
-
   protected formatearRut(): void {
     const limpio = this.formulario.centroRut.replace(/[^0-9kK]/g, '').toUpperCase();
     if (limpio.length < 2) return;
@@ -148,8 +139,7 @@ export class SolicitudEstudiante {
 
   protected horarioValido(): boolean {
     const horario = this.formulario.horario;
-    return !!horario.modalidad && !!horario.fechaInicio && !!horario.fechaTermino && horario.fechaTermino >= horario.fechaInicio &&
-      horario.dias.length > 0 && !!horario.horaDesde && !!horario.horaHasta && horario.horaHasta > horario.horaDesde;
+    return !!horario.modalidad && !!horario.fechaInicio && !!horario.fechaTermino && horario.fechaTermino >= horario.fechaInicio;
   }
 
   protected puedeEnviar(): boolean {
@@ -234,14 +224,12 @@ export class SolicitudEstudiante {
       modoCentro: 'Registrado', centroId: null, centroRazonSocial: '', centroRut: '',
       modoSupervisor: 'Registrado', supervisorId: null, supervisorNombre: '', supervisorCorreo: '',
       supervisorCargo: '', supervisorTelefono: '', supervisorUnidad: '', tareas: '',
-      horario: { modalidad: '', fechaInicio: '', fechaTermino: '', dias: [], horaDesde: '', horaHasta: '' },
+      horario: { modalidad: '', fechaInicio: '', fechaTermino: '' },
     };
   }
 
   private serializarFormulario(): string {
-    const copia = structuredClone(this.formulario);
-    copia.horario.dias = [...copia.horario.dias].sort((a, b) => DIAS.indexOf(a) - DIAS.indexOf(b));
-    return JSON.stringify(copia);
+    return JSON.stringify(this.formulario);
   }
 
   private marcarFormularioComoOriginal(): void {

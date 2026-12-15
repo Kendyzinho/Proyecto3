@@ -15,7 +15,7 @@ describe('RevisionSolicitudes', () => {
     id, estudianteNombre: `Estudiante ${id}`, estudianteCorreo: 'e@alumnos.uta.cl', estado, habilitacionCumplida: true, modoCentro: 'Registrado',
     centroId: 1, centroRazonSocial: 'Centro SpA', centroRut: '76.543.210-3', modoSupervisor: 'Registrado', supervisorId: 's@c.cl', supervisorNombre: 'Sara',
     supervisorCorreo: 's@c.cl', supervisorCargo: '', supervisorTelefono: '', supervisorUnidad: '', tareas: 'Diseño',
-    horario: { modalidad: 'Presencial', fechaInicio: '2026-11-10', fechaTermino: '2026-12-10', dias: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'], horaDesde: '09:00', horaHasta: '13:00' },
+    horario: { modalidad: 'Presencial', fechaInicio: '2026-11-10', fechaTermino: '2026-12-10' },
     motivoDevolucion: null, actualizadaEn: '2026-11-01T10:00:00Z',
   });
 
