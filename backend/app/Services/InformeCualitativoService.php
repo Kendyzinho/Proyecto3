@@ -112,10 +112,8 @@ class InformeCualitativoService
         $respuesta = $fila->texto;
         $nota = $fila->valor_numerico !== null ? (int) $fila->valor_numerico : null;
         if ($fila->tipo_respuesta !== 'texto') {
-            $respuesta = $fila->opcion;
-            if ($nota !== null) {
-                $respuesta = trim($nota.' - '.($fila->opcion ?? ''));
-            }
+            // Para escalas numéricas se muestra solo la nota (sin etiquetas tipo "de acuerdo").
+            $respuesta = $nota !== null ? (string) $nota : ($fila->opcion ?? '');
         }
 
         return [
@@ -145,7 +143,7 @@ class InformeCualitativoService
                     'total' => $grupo->count(),
                     'promedio' => $notas->isNotEmpty() ? round($notas->avg(), 2) : null,
                 ];
-            })->values()->all();
+            })->sortByDesc(fn ($c) => $c['promedio'] ?? -1)->values()->all();
 
         $distribucion = collect([1, 2, 3, 4, 5])->map(fn ($nota) => [
             'nota' => $nota,

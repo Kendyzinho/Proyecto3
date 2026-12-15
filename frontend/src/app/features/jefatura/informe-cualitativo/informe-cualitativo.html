@@ -35,7 +35,7 @@
       <span class="resumen__label">Distribución de notas</span>
       <div class="distribucion">
         @for (d of r.distribucion_notas; track d.nota) {
-          <span class="dist-item"><strong>{{ d.nota }}</strong>: {{ d.total }}</span>
+          <span class="dist-item"><span class="nota" [class]="claseNota(d.nota)">{{ d.nota }}</span> {{ d.total }}</span>
         }
       </div>
     </div>
@@ -78,15 +78,24 @@
         }
       </mat-select>
     </mat-form-field>
+
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>Ordenar centros</mat-label>
+      <mat-select [value]="ordenCentro()" (selectionChange)="cambiarOrdenCentro($event.value)">
+        <mat-option [value]="null">Por nombre</mat-option>
+        <mat-option [value]="'mejores'">Mejores promedio</mat-option>
+        <mat-option [value]="'peores'">Peores promedio</mat-option>
+      </mat-select>
+    </mat-form-field>
   </div>
 
-  @if (resumen()?.por_centro?.length) {
+  @if (centrosOrdenados().length) {
     <div class="tabla-contenedor tabla-contenedor--resumen">
       <table class="mini-tabla">
         <thead><tr><th>Centro</th><th>Respuestas</th><th>Promedio</th></tr></thead>
         <tbody>
-          @for (c of resumen()!.por_centro; track c.centro) {
-            <tr><td>{{ c.centro }}</td><td>{{ c.total }}</td><td>{{ c.promedio ?? '—' }}</td></tr>
+          @for (c of centrosOrdenados(); track c.centro) {
+            <tr><td>{{ c.centro }}</td><td>{{ c.total }}</td><td><span class="nota" [class]="claseNota(c.promedio ? (c.promedio >= 4.5 ? 5 : (c.promedio >= 3.5 ? 4 : (c.promedio >= 2.5 ? 3 : (c.promedio >= 1.5 ? 2 : 1)))) : null)">{{ c.promedio ?? '—' }}</span></td></tr>
           }
         </tbody>
       </table>
@@ -133,7 +142,7 @@
 
         <ng-container matColumnDef="nota">
           <th mat-header-cell *matHeaderCellDef>Nota</th>
-          <td mat-cell *matCellDef="let fila">{{ fila.nota ?? '—' }}</td>
+          <td mat-cell *matCellDef="let fila"><span class="nota" [class]="claseNota(fila.nota)">{{ fila.nota ?? '—' }}</span></td>
         </ng-container>
 
         <ng-container matColumnDef="fecha">

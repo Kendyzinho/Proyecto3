@@ -23,6 +23,7 @@ export class InformeCualitativo {
   protected readonly centroId = signal<number | null>(null);
   protected readonly fuente = signal<FuenteCualitativa | null>(null);
   protected readonly nota = signal<number | null>(null);
+  protected readonly ordenCentro = signal<'mejores' | 'peores' | null>(null);
   protected readonly cargando = signal(true);
   protected readonly exportando = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -34,6 +35,13 @@ export class InformeCualitativo {
   protected readonly resumen = computed(() => this.respuesta()?.resumen);
   protected readonly total = computed(() => this.respuesta()?.data.length ?? 0);
   protected readonly filtros = computed<FiltrosCualitativos>(() => ({ centro_id: this.centroId(), fuente: this.fuente(), nota: this.nota() }));
+  protected readonly centrosOrdenados = computed(() => {
+    const lista = [...(this.resumen()?.por_centro ?? [])];
+    const orden = this.ordenCentro();
+    if (orden === 'mejores') lista.sort((a, b) => (b.promedio ?? -1) - (a.promedio ?? -1));
+    if (orden === 'peores') lista.sort((a, b) => (a.promedio ?? 99) - (b.promedio ?? 99));
+    return lista;
+  });
 
   constructor() {
     this.cargar();
@@ -53,6 +61,15 @@ export class InformeCualitativo {
   protected cambiarCentro(valor: number | null): void { this.centroId.set(valor); this.cargar(); }
   protected cambiarFuente(valor: FuenteCualitativa | null): void { this.fuente.set(valor); this.cargar(); }
   protected cambiarNota(valor: number | null): void { this.nota.set(valor); this.cargar(); }
+  protected cambiarOrdenCentro(valor: 'mejores' | 'peores' | null): void { this.ordenCentro.set(valor); }
+
+  protected claseNota(nota: number | null): string {
+    if (nota == null) return 'nota--sin';
+    if (nota <= 2) return 'nota--baja';
+    if (nota === 3) return 'nota--media';
+    if (nota === 4) return 'nota--alta';
+    return 'nota--muy-alta';
+  }
 
   protected exportar(): void {
     if (!this.periodo() || this.total() === 0) return;
