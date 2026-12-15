@@ -11,16 +11,26 @@ class Acta extends Model
 {
     protected $table = 'actas';
 
-    protected $fillable = ['jefe_id', 'fecha_visacion', 'archivo_pdf'];
+    protected $fillable = ['jefe_id', 'fecha_visacion', 'archivo_pdf', 'anulada_en', 'anulada_por', 'motivo_anulacion'];
 
     protected function casts(): array
     {
-        return ['fecha_visacion' => 'datetime'];
+        return ['fecha_visacion' => 'datetime', 'anulada_en' => 'datetime'];
     }
 
     public function jefe(): BelongsTo
     {
         return $this->belongsTo(User::class, 'jefe_id');
+    }
+
+    public function anuladaPor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'anulada_por');
+    }
+
+    public function estaAnulada(): bool
+    {
+        return $this->anulada_en !== null;
     }
 
     public function dictamenes(): HasMany

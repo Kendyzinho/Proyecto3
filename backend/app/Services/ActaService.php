@@ -40,7 +40,7 @@ class ActaService
 
     public function emitidas(): Collection
     {
-        return Acta::with(['jefe', 'dictamenes'])->orderByDesc('fecha_visacion')->orderByDesc('id')->get()
+        return Acta::with(['jefe', 'anuladaPor', 'dictamenes'])->orderByDesc('fecha_visacion')->orderByDesc('id')->get()
             ->map(fn (Acta $acta) => $this->resumen($acta));
     }
 
@@ -69,9 +69,37 @@ class ActaService
         return $this->resumen($acta->load(['jefe', 'dictamenes']));
     }
 
+    // Deja el acta como registro y sus dictámenes vuelven a estar por visar
+    public function anular(User $jefe, Acta $acta, string $motivo, #[\SensitiveParameter] string $clave): array
+    {
+        if (! Hash::check($clave, $jefe->password)) {
+            throw ValidationException::withMessages(['password' => 'La clave no es correcta.']);
+        }
+
+        $acta = DB::transaction(function () use ($jefe, $acta, $motivo) {
+            $acta = Acta::whereKey($acta->id)->lockForUpdate()->firstOrFail();
+            if ($acta->estaAnulada()) {
+                throw ValidationException::withMessages(['acta' => 'Esta acta ya estaba anulada.']);
+            }
+
+            $acta->update(['anulada_en' => now(), 'anulada_por' => $jefe->id, 'motivo_anulacion' => trim($motivo)]);
+            // El PDF se rehace con la marca de anulada mientras todavía tiene su lista de estudiantes
+            $this->generarPdf($acta->load('jefe', 'anuladaPor'));
+            Dictamen::where('acta_id', $acta->id)->update(['acta_id' => null]);
+
+            return $acta;
+        });
+
+        return $this->resumen($acta->load(['jefe', 'anuladaPor', 'dictamenes']));
+    }
+
     // Excel con una fila por estudiante
     public function exportar(Acta $acta, LectorPlanilla $lector): string
     {
+        if ($acta->estaAnulada()) {
+            throw ValidationException::withMessages(['acta' => 'El acta está anulada: no se envía a Registraduría.']);
+        }
+
         $filas = $this->filasDelActa($acta)->map(fn (array $fila) => [
             $acta->id, $acta->fecha_visacion->format('d-m-Y'), $fila['periodo'], $fila['rut'], $fila['estudiante'],
             $fila['tipo_practica'], $fila['centro'] ?? '', ucfirst($fila['resultado']), Carbon::parse($fila['fecha'])->format('d-m-Y'),
@@ -102,6 +130,7 @@ class ActaService
         $filas = $this->filasDelActa($acta);
         $aprobados = $filas->where('resultado', 'aprobado')->count();
         $fecha = $acta->fecha_visacion->locale('es')->translatedFormat('j \d\e F \d\e Y');
+        $anulada = $acta->estaAnulada();
 
         return [
             'titulo' => "Acta de calificación de prácticas N° {$acta->id}",
@@ -110,9 +139,14 @@ class ActaService
                 .'Coordinación de Prácticas y autoriza el traspaso de los siguientes resultados a Registraduría:',
             'filas' => $filas,
             'totales' => "Total: {$filas->count()}. Aprobados: {$aprobados}. Reprobados: ".($filas->count() - $aprobados).'.',
-            'imagen_firma' => $this->firmas->imagen($acta->jefe),
+            // Un acta anulada no lleva la imagen de la firma
+            'imagen_firma' => $anulada ? null : $this->firmas->imagen($acta->jefe),
             'firma' => [$acta->jefe->name, 'Jefe de Carrera - Diseño Multimedia', 'Universidad de Tarapacá'],
             'visacion' => "Visado digitalmente en el sistema el {$fecha} a las {$acta->fecha_visacion->format('H:i')} horas.",
+            'anulacion' => $anulada
+                ? 'Acta anulada el '.$acta->anulada_en->locale('es')->translatedFormat('j \d\e F \d\e Y')
+                    ." a las {$acta->anulada_en->format('H:i')} horas por {$acta->anuladaPor->name}. Motivo: {$acta->motivo_anulacion}"
+                : null,
             'pie' => DocumentoService::PIE,
         ];
     }
@@ -157,6 +191,9 @@ class ActaService
             'total' => $acta->dictamenes->count(),
             'aprobados' => $acta->dictamenes->where('resultado', 'aprobado')->count(),
             'reprobados' => $acta->dictamenes->where('resultado', 'reprobado')->count(),
+            'anulada_en' => $acta->anulada_en?->toIso8601String(),
+            'anulada_por' => $acta->anuladaPor?->name,
+            'motivo_anulacion' => $acta->motivo_anulacion,
         ];
     }
 }

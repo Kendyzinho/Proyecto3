@@ -15,15 +15,26 @@
         .firma.con-imagen { margin-top: 14pt; }
         .con-imagen .imagen { height: 56pt; line-height: 0; vertical-align: bottom; }
         .con-imagen img { max-width: 7cm; max-height: 54pt; }
+        /* Marca de agua y nota de un acta anulada */
+        .marca-anulada { position: fixed; top: 7.5cm; left: -1cm; width: 18cm; text-align: center; font-size: 80pt; font-weight: bold; color: #f0cccc; transform: rotate(-35deg); z-index: -1; }
+        .anulacion { margin: 0 0 14pt; padding: 6pt 8pt; border: 1.5pt solid #b91c1c; color: #b91c1c; text-align: left; }
         .visacion { margin-top: 14pt; font-size: 9pt; text-align: center; }
     </style>
 </head>
 <body>
     @include('pdf._membrete')
 
+    @if ($contenido['anulacion'])
+        <div class="marca-anulada">ANULADA</div>
+    @endif
+
     <p class="fecha">{{ $contenido['lugar_fecha'] }}</p>
 
     <h1>{{ $contenido['titulo'] }}</h1>
+
+    @if ($contenido['anulacion'])
+        <p class="anulacion">{{ $contenido['anulacion'] }}</p>
+    @endif
 
     <p class="sangria">{{ $contenido['parrafo'] }}</p>
 

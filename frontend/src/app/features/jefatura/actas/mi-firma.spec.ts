@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialogRef } from '@angular/material/dialog';
 
 import { MiFirma } from './mi-firma';
 
@@ -9,6 +10,7 @@ const FIRMA = 'data:image/png;base64,AAAA';
 describe('MiFirma', () => {
   let fixture: ComponentFixture<MiFirma>;
   let http: HttpTestingController;
+  const referencia = { close: vi.fn() };
   const elemento = () => fixture.nativeElement as HTMLElement;
   const boton = (texto: string) => [...elemento().querySelectorAll('button')].find((b) => b.textContent?.includes(texto))!;
 
@@ -24,7 +26,11 @@ describe('MiFirma', () => {
   }
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [MiFirma], providers: [provideHttpClient(), provideHttpClientTesting()] });
+    referencia.close.mockReset();
+    TestBed.configureTestingModule({
+      imports: [MiFirma],
+      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: MatDialogRef, useValue: referencia }],
+    });
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(MiFirma);
   });
@@ -73,6 +79,12 @@ describe('MiFirma', () => {
 
     expect(elemento().querySelector('img')).toBeNull();
     expect(boton('Subir firma')).toBeTruthy();
+  });
+
+  it('Listo cierra la ventana', () => {
+    responder(FIRMA);
+    boton('Listo').click();
+    expect(referencia.close).toHaveBeenCalled();
   });
 
   it('si falla la carga permite reintentar', () => {

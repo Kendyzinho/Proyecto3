@@ -173,6 +173,56 @@ class ActaTest extends TestCase
         Storage::assertExists(Acta::findOrFail($ajena)->archivo_pdf);
     }
 
+    private function anular(int $acta, string $motivo = 'Se incluyó a un estudiante que no correspondía.', string $clave = 'password')
+    {
+        return $this->postJson("/api/actas/{$acta}/anular", ['motivo' => $motivo, 'password' => $clave]);
+    }
+
+    public function test_anular_un_acta_devuelve_sus_dictamenes_a_por_visar(): void
+    {
+        $camila = $this->dictamen('Camila Rojas Pizarro');
+        $antonia = $this->dictamen('Antonia Vega Muñoz', 'reprobado', 'No completó las horas.');
+        $id = $this->visar([$camila, $antonia])->assertCreated()->json('data.id');
+        $pdf = Storage::get(Acta::findOrFail($id)->archivo_pdf);
+
+        $this->anular($id, '  Se incluyó a un estudiante que no correspondía.  ')->assertOk()
+            ->assertJsonPath('data.anulada_por', $this->jefe->name)
+            ->assertJsonPath('data.motivo_anulacion', 'Se incluyó a un estudiante que no correspondía.');
+
+        $this->assertNull($camila->fresh()->acta_id);
+        $this->assertNull($antonia->fresh()->acta_id);
+        $this->getJson('/api/actas/pendientes')->assertOk()->assertJsonCount(2, 'data');
+        // El acta queda en la lista como registro, con su PDF marcado
+        $this->getJson('/api/actas')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.anulada_por', $this->jefe->name);
+        $this->assertNotSame($pdf, Storage::get(Acta::findOrFail($id)->archivo_pdf));
+        $this->get("/api/actas/{$id}/pdf")->assertOk();
+
+        // Se pueden volver a visar en un acta nueva
+        $nueva = $this->visar([$camila])->assertCreated()->json('data.id');
+        $this->assertNotSame($id, $nueva);
+    }
+
+    public function test_sin_motivo_o_con_la_clave_incorrecta_no_se_anula(): void
+    {
+        $camila = $this->dictamen('Camila Rojas Pizarro');
+        $id = $this->visar([$camila])->assertCreated()->json('data.id');
+
+        $this->anular($id, '   ')->assertUnprocessable()->assertJsonValidationErrors('motivo');
+        $this->anular($id, clave: 'incorrecta')->assertUnprocessable()->assertJsonValidationErrors('password');
+
+        $this->assertFalse(Acta::findOrFail($id)->estaAnulada());
+        $this->assertSame($id, $camila->fresh()->acta_id);
+    }
+
+    public function test_un_acta_anulada_no_se_vuelve_a_anular_ni_se_exporta(): void
+    {
+        $id = $this->visar([$this->dictamen('Camila Rojas Pizarro')])->assertCreated()->json('data.id');
+        $this->anular($id)->assertOk();
+
+        $this->anular($id)->assertUnprocessable()->assertJsonPath('errors.acta.0', 'Esta acta ya estaba anulada.');
+        $this->getJson("/api/actas/{$id}/planilla")->assertUnprocessable()->assertJsonValidationErrors('acta');
+    }
+
     public function test_solo_el_jefe_puede_ver_visar_y_descargar(): void
     {
         $camila = $this->dictamen('Camila Rojas Pizarro');
@@ -185,6 +235,8 @@ class ActaTest extends TestCase
         $this->getJson("/api/actas/{$id}/pdf")->assertForbidden();
         $this->getJson("/api/actas/{$id}/planilla")->assertForbidden();
         $this->visar([$camila])->assertForbidden();
+        $this->anular($id)->assertForbidden();
         $this->assertNull($camila->fresh()->acta_id);
+        $this->assertFalse(Acta::findOrFail($id)->estaAnulada());
     }
 }

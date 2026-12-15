@@ -26,6 +26,10 @@ export interface Acta {
   total: number;
   aprobados: number;
   reprobados: number;
+  // Vacíos mientras el acta está vigente
+  anulada_en: string | null;
+  anulada_por: string | null;
+  motivo_anulacion: string | null;
 }
 
 export interface RespuestaFirma {
@@ -70,11 +74,11 @@ export class ActasApi {
     return this.http.delete<RespuestaFirma>('/api/actas/firma');
   }
 
-  pdf(acta: number): Observable<Blob> {
-    return this.http.get(`/api/actas/${acta}/pdf`, { responseType: 'blob' });
+  anular(acta: number, motivo: string, password: string): Observable<{ data: Acta; message: string }> {
+    return this.http.post<{ data: Acta; message: string }>(`/api/actas/${acta}/anular`, { motivo, password });
   }
 
-  planilla(acta: number): Observable<Blob> {
-    return this.http.get(`/api/actas/${acta}/planilla`, { responseType: 'blob' });
+  pdf(acta: number): Observable<Blob> {
+    return this.http.get(`/api/actas/${acta}/pdf`, { responseType: 'blob' });
   }
 }

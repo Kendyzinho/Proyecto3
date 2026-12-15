@@ -171,6 +171,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/firma', [FirmaController::class, 'show']);
         Route::post('/firma', [FirmaController::class, 'store']);
         Route::delete('/firma', [FirmaController::class, 'destroy']);
+        // También pide la clave
+        Route::post('/{acta}/anular', [ActaController::class, 'anular'])->whereNumber('acta')->middleware('throttle:6,1');
         Route::get('/{acta}/pdf', [ActaController::class, 'pdf'])->whereNumber('acta');
         Route::get('/{acta}/planilla', [ActaController::class, 'planilla'])->whereNumber('acta');
     });

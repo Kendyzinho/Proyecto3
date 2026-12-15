@@ -2,15 +2,16 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 import { mensajeDeError } from '../../secretaria/usuarios/usuarios-api';
 import { ActasApi } from './actas-api';
 
-// HU-23: imagen de la firma que sale en las actas. Es opcional
+// HU-23: ventana para subir, cambiar o quitar la imagen de la firma que sale en las actas. Es opcional
 @Component({
   selector: 'app-mi-firma',
-  imports: [MatButtonModule],
+  imports: [MatButtonModule, MatDialogModule],
   templateUrl: './mi-firma.html',
   styleUrl: './mi-firma.scss',
 })
@@ -18,6 +19,7 @@ export class MiFirma {
   private readonly api = inject(ActasApi);
   private readonly aviso = inject(MatSnackBar);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly referencia = inject(MatDialogRef<MiFirma>);
 
   protected readonly imagen = signal<string | null>(null);
   protected readonly ocupado = signal(true);
@@ -41,6 +43,10 @@ export class MiFirma {
         this.ocupado.set(false);
       },
     });
+  }
+
+  protected cerrar(): void {
+    this.referencia.close();
   }
 
   protected elegir(evento: Event): void {

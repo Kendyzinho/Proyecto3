@@ -1,0 +1,17 @@
+.resumen {
+  margin: 0;
+  color: #5b6b80;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.error-general {
+  margin: 0;
+  color: #b91c1c;
+  font-size: 14px;
+}
+
+// Anular no se puede deshacer: el botón va en rojo
+.boton-peligro:not(:disabled) {
+  --mat-button-filled-container-color: #b91c1c;
+}

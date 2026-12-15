@@ -7,17 +7,20 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { forkJoin } from 'rxjs';
 
 import { descargar } from '../../secretaria/nomina/nomina-api';
 import { Acta, ActasApi, DictamenPendiente, RESULTADOS } from './actas-api';
+import { AnularActa } from './anular-acta';
 import { MiFirma } from './mi-firma';
+import { MotivoAnulacion } from './motivo-anulacion';
 import { VisarActas } from './visar-actas';
 
-// HU-23: el Jefe de Carrera visa los dictámenes en lote y descarga las actas emitidas
+// HU-23: el Jefe de Carrera visa los dictámenes en lote y descarga las actas emitidas en PDF
 @Component({
   selector: 'app-actas',
-  imports: [DatePipe, MatButtonModule, MatCheckboxModule, MatIconModule, MatTableModule, MiFirma],
+  imports: [DatePipe, MatButtonModule, MatCheckboxModule, MatIconModule, MatTableModule, MatTooltipModule],
   templateUrl: './actas.html',
   styleUrl: './actas.scss',
 })
@@ -28,7 +31,7 @@ export class Actas {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly columnasPendientes = ['seleccion', 'estudiante', 'practica', 'centro', 'resultado', 'dictamen'];
-  protected readonly columnasEmitidas = ['acta', 'fecha', 'jefe', 'resultados', 'acciones'];
+  protected readonly columnasEmitidas = ['acta', 'visacion', 'resultados', 'estado', 'acciones'];
 
   protected readonly pendientes = signal<DictamenPendiente[]>([]);
   protected readonly emitidas = signal<Acta[]>([]);
@@ -112,12 +115,37 @@ export class Actas {
     });
   }
 
-  protected descargarArchivo(acta: Acta, tipo: 'pdf' | 'planilla'): void {
+  // "1 aprobado", "2 aprobados"
+  protected cantidad(numero: number, singular: string, plural: string): string {
+    return `${numero} ${numero === 1 ? singular : plural}`;
+  }
+
+  protected abrirFirma(): void {
+    this.dialogo.open(MiFirma, { width: '480px', maxWidth: 'calc(100vw - 24px)' });
+  }
+
+  protected anular(acta: Acta): void {
+    this.dialogo
+      .open(AnularActa, { data: acta, width: '480px', maxWidth: 'calc(100vw - 24px)' })
+      .afterClosed().pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((mensaje: string | undefined) => {
+        if (mensaje) {
+          this.aviso.open(mensaje, 'Cerrar', { duration: 6000 });
+          this.cargar();
+        }
+      });
+  }
+
+  protected verMotivo(acta: Acta): void {
+    this.dialogo.open(MotivoAnulacion, { data: acta, width: '480px', maxWidth: 'calc(100vw - 24px)' });
+  }
+
+  protected descargarPdf(acta: Acta): void {
     this.descargando.set(true);
-    this.api[tipo](acta.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.api.pdf(acta.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (archivo) => {
         this.descargando.set(false);
-        descargar(archivo, `acta_${acta.id}.${tipo === 'pdf' ? 'pdf' : 'xlsx'}`);
+        descargar(archivo, `acta_${acta.id}.pdf`);
       },
       error: () => {
         this.descargando.set(false);

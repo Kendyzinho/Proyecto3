@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\AnularActaRequest;
 use App\Http\Requests\VisarDictamenesRequest;
 use App\Models\Acta;
 use App\Services\ActaService;
@@ -35,6 +36,18 @@ class ActaController extends Controller
         );
 
         return response()->json(['data' => $acta, 'message' => "Acta N° {$acta['id']} emitida."], 201);
+    }
+
+    public function anular(AnularActaRequest $request, Acta $acta): JsonResponse
+    {
+        $resumen = $this->actas->anular(
+            $request->user(),
+            $acta,
+            $request->validated('motivo'),
+            $request->validated('password'),
+        );
+
+        return response()->json(['data' => $resumen, 'message' => "Acta N° {$acta->id} anulada. Sus dictámenes volvieron a estar por visar."]);
     }
 
     public function pdf(Acta $acta): StreamedResponse
