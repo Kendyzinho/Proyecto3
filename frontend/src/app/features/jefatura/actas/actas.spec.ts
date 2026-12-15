@@ -93,6 +93,31 @@ describe('Actas', () => {
     expect(nombres).toEqual(['acta_3.pdf', 'acta_3.xlsx']);
   });
 
+  it('abre el acta en una pestaña nueva sin descargarla', () => {
+    responder();
+    Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: vi.fn(() => 'blob:acta') });
+    const ventana = { location: { href: '' }, close: vi.fn() };
+    vi.spyOn(window, 'open').mockReturnValue(ventana as never);
+
+    boton('Ver').click();
+    http.expectOne('/api/actas/3/pdf').flush(new Blob(['pdf']));
+
+    expect(ventana.location.href).toBe('blob:acta');
+    expect(ventana.close).not.toHaveBeenCalled();
+  });
+
+  it('si no se puede abrir el acta cierra la pestaña y avisa', () => {
+    responder();
+    const ventana = { location: { href: '' }, close: vi.fn() };
+    vi.spyOn(window, 'open').mockReturnValue(ventana as never);
+
+    boton('Ver').click();
+    http.expectOne('/api/actas/3/pdf').flush(new Blob(), { status: 404, statusText: 'Not Found' });
+
+    expect(ventana.close).toHaveBeenCalled();
+    expect(document.body.textContent).toContain('No se pudo abrir el acta.');
+  });
+
   it('si falla la carga permite reintentar', () => {
     http.expectOne('/api/actas').flush({ data: [] });
     http.expectOne('/api/actas/pendientes').flush({}, { status: 500, statusText: 'Error' });

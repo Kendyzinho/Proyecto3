@@ -92,6 +92,26 @@ export class Actas {
       });
   }
 
+  // Abre el PDF en una pestaña nueva. Se abre antes de pedirlo para que el navegador no la bloquee
+  protected ver(acta: Acta): void {
+    const ventana = window.open('', '_blank');
+    if (!ventana) {
+      this.aviso.open('Permite las ventanas emergentes para ver el acta.', 'Cerrar', { duration: 6000 });
+      return;
+    }
+    this.api.pdf(acta.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (archivo) => {
+        const url = URL.createObjectURL(new Blob([archivo], { type: 'application/pdf' }));
+        ventana.location.href = url;
+        window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      },
+      error: () => {
+        ventana.close();
+        this.aviso.open('No se pudo abrir el acta. Inténtalo de nuevo.', 'Cerrar', { duration: 6000 });
+      },
+    });
+  }
+
   protected descargarArchivo(acta: Acta, tipo: 'pdf' | 'planilla'): void {
     this.descargando.set(true);
     this.api[tipo](acta.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
