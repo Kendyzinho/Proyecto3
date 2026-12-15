@@ -90,15 +90,30 @@ class FirmaTest extends TestCase
     public function test_la_firma_sale_en_las_actas_nuevas_y_no_cambia_las_emitidas(): void
     {
         $this->seed(Hu23ActasDemoSeeder::class);
-        $sinFirma = $this->pdfDeUnActaNueva();
+        $this->subir(UploadedFile::fake()->image('firma.png', 301, 101))->assertOk();
+        $primera = $this->pdfDeUnActaNueva();
         $emitida = Acta::latest('id')->firstOrFail();
 
-        $this->subir(UploadedFile::fake()->image('firma.png', 300, 100))->assertOk();
-        $conFirma = $this->pdfDeUnActaNueva();
+        $this->subir(UploadedFile::fake()->image('firma.png', 401, 151))->assertOk();
+        $segunda = $this->pdfDeUnActaNueva();
 
-        // El membrete ya trae sus imágenes: la firma agrega una más
-        $this->assertGreaterThan(substr_count($sinFirma, '/Subtype /Image'), substr_count($conFirma, '/Subtype /Image'));
-        $this->assertSame($sinFirma, Storage::get($emitida->archivo_pdf));
+        // Cada acta lleva la firma que había al visarla, reconocida por su tamaño
+        $this->assertStringContainsString('/Width 301', $primera);
+        $this->assertStringContainsString('/Width 401', $segunda);
+        $this->assertStringNotContainsString('/Width 301', $segunda);
+        $this->assertSame($primera, Storage::get($emitida->archivo_pdf));
+    }
+
+    public function test_sin_firma_no_se_puede_visar(): void
+    {
+        $this->seed(Hu23ActasDemoSeeder::class);
+        $dictamen = Dictamen::pendientes()->firstOrFail();
+
+        $this->postJson('/api/actas', ['dictamenes' => [$dictamen->id], 'password' => 'password'])
+            ->assertUnprocessable()->assertJsonValidationErrors('firma');
+
+        $this->subir(UploadedFile::fake()->image('firma.png', 300, 100))->assertOk();
+        $this->postJson('/api/actas', ['dictamenes' => [$dictamen->id], 'password' => 'password'])->assertCreated();
     }
 
     public function test_solo_el_jefe_gestiona_la_firma(): void

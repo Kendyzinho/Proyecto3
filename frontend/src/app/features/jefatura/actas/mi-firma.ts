@@ -8,7 +8,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { mensajeDeError } from '../../secretaria/usuarios/usuarios-api';
 import { ActasApi } from './actas-api';
 
-// HU-23: ventana para subir, cambiar o quitar la imagen de la firma que sale en las actas. Es opcional
+// HU-23: ventana para subir, cambiar o quitar la imagen de la firma que sale en las actas. Sin firma no se puede visar
 @Component({
   selector: 'app-mi-firma',
   imports: [MatButtonModule, MatDialogModule],
@@ -58,7 +58,7 @@ export class MiFirma {
   }
 
   protected quitar(): void {
-    if (window.confirm('¿Quitar tu firma? Las próximas actas saldrán con la línea en blanco.')) {
+    if (window.confirm('¿Quitar tu firma? No podrás visar hasta que subas otra.')) {
       this.enviar(this.api.quitarFirma());
     }
   }

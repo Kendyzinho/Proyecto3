@@ -46,6 +46,11 @@ class ActaService
 
     public function visar(User $jefe, array $ids, #[\SensitiveParameter] string $clave): array
     {
+        // El acta tiene que salir firmada
+        if (! $this->firmas->tiene($jefe)) {
+            throw ValidationException::withMessages(['firma' => 'Sube tu firma con el botón Mi firma antes de visar.']);
+        }
+
         if (! Hash::check($clave, $jefe->password)) {
             throw ValidationException::withMessages(['password' => 'La clave no es correcta.']);
         }

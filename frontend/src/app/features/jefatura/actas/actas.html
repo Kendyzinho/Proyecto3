@@ -4,7 +4,7 @@
     <button matButton="outlined" type="button" (click)="abrirFirma()">
       <mat-icon>draw</mat-icon> Mi firma
     </button>
-    <button matButton="filled" type="button" [disabled]="cargando() || elegidos().length === 0" (click)="visar()">
+    <button matButton="filled" type="button" [disabled]="cargando() || !tieneFirma() || elegidos().length === 0" (click)="visar()">
       Visar seleccionados ({{ elegidos().length }})
     </button>
   </div>
@@ -22,6 +22,12 @@
     <div class="tarjeta__cabecera">
       <h2 id="pendientes-titulo">Dictámenes por visar</h2>
     </div>
+    @if (!tieneFirma()) {
+      <div class="aviso-firma" role="status">
+        <mat-icon>info</mat-icon>
+        <span>Para visar necesitas subir tu firma. Súbela con el botón <strong>Mi firma</strong>, arriba a la derecha.</span>
+      </div>
+    }
     @if (pendientes().length === 0) {
       <p class="vacio">No hay dictámenes por visar.</p>
     } @else {
@@ -29,10 +35,11 @@
         <table mat-table [dataSource]="pendientes()" class="tabla pendientes" aria-labelledby="pendientes-titulo">
           <ng-container matColumnDef="seleccion">
             <th mat-header-cell *matHeaderCellDef class="seleccion">
+              <!-- Queda marcada solo cuando están todas las filas elegidas -->
               <mat-checkbox
-                aria-label="Seleccionar todos"
+                [aria-label]="todos() ? 'Quitar todos' : 'Seleccionar todos'"
+                [matTooltip]="todos() ? 'Quitar todos' : 'Seleccionar todos'"
                 [checked]="todos()"
-                [indeterminate]="elegidos().length > 0 && !todos()"
                 (change)="alternarTodos($event.checked)"
               />
             </th>

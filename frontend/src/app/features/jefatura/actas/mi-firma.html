@@ -13,7 +13,7 @@
     } @else if (imagen(); as firma) {
       <img [src]="firma" alt="Tu firma actual" />
     } @else {
-      <p>{{ ocupado() ? 'Cargando…' : 'Todavía no subes tu firma. Las actas salen con la línea en blanco.' }}</p>
+      <p>{{ ocupado() ? 'Cargando…' : 'Todavía no subes tu firma. Sin ella no puedes visar.' }}</p>
     }
   </div>
 

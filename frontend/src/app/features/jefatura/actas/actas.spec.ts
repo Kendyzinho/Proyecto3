@@ -21,6 +21,8 @@ const ANULADA: Acta = {
   anulada_en: '2026-11-21T09:30:00-03:00', anulada_por: 'Ignacio Yaña', motivo_anulacion: 'Faltaba un estudiante.',
 };
 
+const FIRMA = 'data:image/png;base64,AAAA';
+
 describe('Actas', () => {
   let fixture: ComponentFixture<Actas>;
   let http: HttpTestingController;
@@ -29,9 +31,10 @@ describe('Actas', () => {
   const boton = (texto: string) =>
     [...elemento().querySelectorAll('button')].find((b) => b.textContent?.includes(texto) || b.getAttribute('aria-label')?.includes(texto))!;
 
-  function responder(pendientes = PENDIENTES, emitidas = EMITIDAS): void {
+  function responder(pendientes = PENDIENTES, emitidas = EMITIDAS, firma: string | null = FIRMA): void {
     http.expectOne('/api/actas/pendientes').flush({ data: pendientes });
     http.expectOne('/api/actas').flush({ data: emitidas });
+    http.expectOne('/api/actas/firma').flush({ data: firma, message: '' });
     fixture.detectChanges();
   }
 
@@ -63,11 +66,30 @@ describe('Actas', () => {
 
   it('el botón Mi firma abre la ventana de la firma', () => {
     responder();
-    const abrir = vi.spyOn(fixture.debugElement.injector.get(MatDialog), 'open').mockReturnValue({} as never);
+    const abrir = vi.spyOn(fixture.debugElement.injector.get(MatDialog), 'open')
+      .mockReturnValue({ afterClosed: () => of(undefined) } as never);
 
     boton('Mi firma').click();
+    http.expectOne('/api/actas/firma').flush({ data: FIRMA, message: '' });
 
     expect(abrir).toHaveBeenCalledWith(MiFirma, expect.anything());
+  });
+
+  it('sin firma no se puede visar hasta subirla', () => {
+    responder(PENDIENTES, EMITIDAS, null);
+    vi.spyOn(fixture.debugElement.injector.get(MatDialog), 'open').mockReturnValue({ afterClosed: () => of(undefined) } as never);
+
+    casillas()[1].click();
+    fixture.detectChanges();
+    expect(elemento().textContent).toContain('Para visar necesitas subir tu firma. Súbela con el botón Mi firma');
+    expect(boton('Visar seleccionados (1)').disabled).toBe(true);
+
+    boton('Mi firma').click();
+    http.expectOne('/api/actas/firma').flush({ data: FIRMA, message: '' });
+    fixture.detectChanges();
+
+    expect(elemento().textContent).not.toContain('Para visar necesitas subir tu firma.');
+    expect(boton('Visar seleccionados (1)').disabled).toBe(false);
   });
 
   it('sin dictámenes marcados no se puede visar', () => {
@@ -77,6 +99,21 @@ describe('Actas', () => {
     casillas()[1].click();
     fixture.detectChanges();
     expect(boton('Visar seleccionados (1)').disabled).toBe(false);
+  });
+
+  it('la casilla de arriba se marca solo cuando están todas las filas elegidas', () => {
+    responder();
+
+    casillas()[1].click();
+    fixture.detectChanges();
+    expect(casillas()[0].checked).toBe(false);
+    expect(casillas()[0].indeterminate).toBe(false);
+    expect(casillas()[0].getAttribute('aria-label')).toBe('Seleccionar todos');
+
+    casillas()[0].click();
+    fixture.detectChanges();
+    expect(casillas().every((c) => c.checked)).toBe(true);
+    expect(casillas()[0].getAttribute('aria-label')).toBe('Quitar todos');
   });
 
   it('marca todos, los envía al diálogo y recarga la lista después de visar', () => {
@@ -166,6 +203,7 @@ describe('Actas', () => {
 
   it('si falla la carga permite reintentar', () => {
     http.expectOne('/api/actas').flush({ data: [] });
+    http.expectOne('/api/actas/firma').flush({ data: FIRMA, message: '' });
     http.expectOne('/api/actas/pendientes').flush({}, { status: 500, statusText: 'Error' });
     fixture.detectChanges();
 

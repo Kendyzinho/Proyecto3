@@ -24,6 +24,11 @@ class FirmaService
         return $contenido === null ? null : 'data:image/png;base64,'.base64_encode($contenido);
     }
 
+    public function tiene(User $usuario): bool
+    {
+        return Storage::exists($this->ruta($usuario));
+    }
+
     // Reemplaza la firma anterior
     public function guardar(User $usuario, UploadedFile $archivo): string
     {

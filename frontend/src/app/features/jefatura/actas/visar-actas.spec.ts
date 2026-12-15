@@ -78,4 +78,11 @@ describe('VisarActas', () => {
 
     expect(referencia.close).toHaveBeenCalledWith('Ya no está pendiente.');
   });
+
+  it('si falta la firma se cierra con el aviso', () => {
+    enviar('MiClave1');
+    http.expectOne('/api/actas').flush({ errors: { firma: ['Sube tu firma con el botón Mi firma antes de visar.'] } }, { status: 422, statusText: 'Error' });
+
+    expect(referencia.close).toHaveBeenCalledWith('Sube tu firma con el botón Mi firma antes de visar.');
+  });
 });

@@ -42,7 +42,7 @@ describe('MiFirma', () => {
 
   it('sube la firma y la muestra', () => {
     responder(null);
-    expect(elemento().textContent).toContain('línea en blanco');
+    expect(elemento().textContent).toContain('Sin ella no puedes visar.');
     const archivo = new File(['x'], 'firma.png', { type: 'image/png' });
 
     elegir(archivo);

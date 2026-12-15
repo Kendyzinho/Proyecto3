@@ -10,6 +10,7 @@ use Database\Seeders\CatalogoSeeder;
 use Database\Seeders\DemoSeeder;
 use Database\Seeders\Hu23ActasDemoSeeder;
 use Database\Seeders\UsuarioSeeder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use OpenSpout\Reader\XLSX\Reader;
 use Tests\Concerns\BaseDeDatosAislada;
@@ -32,6 +33,8 @@ class ActaTest extends TestCase
         $this->jefe = User::where('rol', 'jefe')->firstOrFail();
         $this->coordinadora = User::where('rol', 'coordinadora')->firstOrFail();
         $this->actingAs($this->jefe);
+        // Sin firma no se puede visar
+        Storage::put("firmas/{$this->jefe->id}.png", UploadedFile::fake()->image('firma.png', 300, 100)->get());
     }
 
     private function dictamen(string $estudiante, string $resultado = 'aprobado', ?string $motivo = null): Dictamen
@@ -57,6 +60,18 @@ class ActaTest extends TestCase
         $camila = $this->dictamen('Camila Rojas Pizarro');
 
         $this->visar([$camila], 'incorrecta')->assertUnprocessable()->assertJsonValidationErrors('password');
+
+        $this->assertDatabaseCount('actas', 0);
+        $this->assertNull($camila->fresh()->acta_id);
+    }
+
+    public function test_sin_firma_no_se_visan_las_actas(): void
+    {
+        $camila = $this->dictamen('Camila Rojas Pizarro');
+        Storage::delete("firmas/{$this->jefe->id}.png");
+
+        $this->visar([$camila])->assertUnprocessable()
+            ->assertJsonPath('errors.firma.0', 'Sube tu firma con el botón Mi firma antes de visar.');
 
         $this->assertDatabaseCount('actas', 0);
         $this->assertNull($camila->fresh()->acta_id);
@@ -116,7 +131,8 @@ class ActaTest extends TestCase
     public function test_si_no_se_puede_guardar_el_pdf_no_queda_nada_visado(): void
     {
         $camila = $this->dictamen('Camila Rojas Pizarro');
-        Storage::shouldReceive('get')->andReturnNull(); // sin firma
+        Storage::shouldReceive('exists')->andReturnTrue();
+        Storage::shouldReceive('get')->andReturnNull();
         Storage::shouldReceive('put')->once()->andReturnFalse();
 
         $this->visar([$camila])->assertServerError();

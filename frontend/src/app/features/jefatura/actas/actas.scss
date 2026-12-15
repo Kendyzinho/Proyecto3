@@ -34,6 +34,23 @@
   white-space: nowrap;
 }
 
+// Aviso cuando falta la firma para visar
+.aviso-firma {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 24px 16px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #1e3a8a;
+  font-size: 14px;
+
+  span {
+    flex: 1;
+  }
+}
+
 // Enlace que abre el motivo completo de la anulación
 .ver-motivo {
   margin-left: 8px;

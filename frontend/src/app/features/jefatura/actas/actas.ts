@@ -38,6 +38,8 @@ export class Actas {
   protected readonly cargando = signal(true);
   protected readonly error = signal(false);
   protected readonly descargando = signal(false);
+  // Sin firma no se puede visar
+  protected readonly tieneFirma = signal(false);
 
   // Ids de los dictámenes marcados
   protected readonly marcados = signal<ReadonlySet<number>>(new Set());
@@ -52,10 +54,11 @@ export class Actas {
     this.cargando.set(true);
     this.error.set(false);
     this.marcados.set(new Set());
-    forkJoin([this.api.pendientes(), this.api.emitidas()]).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: ([pendientes, emitidas]) => {
+    forkJoin([this.api.pendientes(), this.api.emitidas(), this.api.firma()]).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: ([pendientes, emitidas, firma]) => {
         this.pendientes.set(pendientes);
         this.emitidas.set(emitidas);
+        this.tieneFirma.set(firma !== null);
         this.cargando.set(false);
       },
       error: () => {
@@ -120,8 +123,17 @@ export class Actas {
     return `${numero} ${numero === 1 ? singular : plural}`;
   }
 
+  // Al cerrar la ventana se revisa de nuevo si hay firma
   protected abrirFirma(): void {
-    this.dialogo.open(MiFirma, { width: '480px', maxWidth: 'calc(100vw - 24px)' });
+    this.dialogo
+      .open(MiFirma, { width: '480px', maxWidth: 'calc(100vw - 24px)' })
+      .afterClosed().pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.api.firma().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+          next: (firma) => this.tieneFirma.set(firma !== null),
+          error: () => undefined,
+        });
+      });
   }
 
   protected anular(acta: Acta): void {

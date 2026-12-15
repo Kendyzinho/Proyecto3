@@ -41,8 +41,8 @@ export class VisarActas {
     this.api.visar(this.dictamenes.map((d) => d.id), this.form.getRawValue().clave).subscribe({
       next: ({ message }) => this.referencia.close(message),
       error: (e: HttpErrorResponse) => {
-        // La lista cambió: se cierra para volver a cargarla
-        if (e.status === 422 && e.error?.errors?.dictamenes) {
+        // La lista cambió o falta la firma: se cierra para volver a cargar la pantalla
+        if (e.status === 422 && (e.error?.errors?.dictamenes || e.error?.errors?.firma)) {
           this.referencia.close(mensajeDeError(e));
           return;
         }
