@@ -2,48 +2,63 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-export type TipoApreciacion = 'fortaleza' | 'debilidad' | 'observacion';
+export type FuenteCualitativa = 'informe' | 'encuesta' | 'pauta';
 
 export interface ComentarioCualitativo {
   id: number;
   fuente: string;
-  tipo_apreciacion: TipoApreciacion;
-  tipo_texto: string;
+  fuente_valor: FuenteCualitativa;
+  centro_id: number | null;
+  centro: string;
+  supervisor: string;
   estudiante: string;
   practica: string;
-  centro: string;
   pregunta: string;
   respuesta: string;
+  nota: number | null;
   fecha: string;
+}
+
+export interface ResumenCualitativo {
+  total: number;
+  con_nota: number;
+  promedio: number | null;
+  por_centro: { centro: string; total: number; promedio: number | null }[];
+  distribucion_notas: { nota: number; total: number }[];
+  por_pregunta: { pregunta: string; total: number; promedio: number }[];
+}
+
+export interface FiltrosCualitativos {
+  centro_id: number | null;
+  fuente: FuenteCualitativa | null;
+  nota: number | null;
 }
 
 export interface InformeCualitativoRespuesta {
   periodo: { id: number; nombre: string } | null;
-  catalogo: { tipos_apreciacion: { valor: TipoApreciacion; texto: string }[] };
-  filtros: { tipo_apreciacion: TipoApreciacion | null };
+  catalogo: { centros: { id: number; nombre: string }[]; fuentes: { valor: FuenteCualitativa; texto: string }[]; notas: number[] };
+  filtros: FiltrosCualitativos;
   data: ComentarioCualitativo[];
+  resumen: ResumenCualitativo;
 }
 
 @Injectable({ providedIn: 'root' })
 export class InformeCualitativoApi {
   private readonly http = inject(HttpClient);
 
-  listar(tipoApreciacion: TipoApreciacion | null): Observable<InformeCualitativoRespuesta> {
-    return this.http.get<InformeCualitativoRespuesta>('/api/coordinacion/informe-cualitativo', {
-      params: this.params(tipoApreciacion),
-    });
+  listar(filtros: FiltrosCualitativos): Observable<InformeCualitativoRespuesta> {
+    return this.http.get<InformeCualitativoRespuesta>('/api/coordinacion/informe-cualitativo', { params: this.params(filtros) });
   }
 
-  exportar(tipoApreciacion: TipoApreciacion | null): Observable<Blob> {
-    return this.http.get('/api/coordinacion/informe-cualitativo/exportar', {
-      params: this.params(tipoApreciacion),
-      responseType: 'blob',
-    });
+  exportar(filtros: FiltrosCualitativos): Observable<Blob> {
+    return this.http.get('/api/coordinacion/informe-cualitativo/exportar', { params: this.params(filtros), responseType: 'blob' });
   }
 
-  private params(tipoApreciacion: TipoApreciacion | null): HttpParams {
+  private params(filtros: FiltrosCualitativos): HttpParams {
     let params = new HttpParams();
-    if (tipoApreciacion) params = params.set('tipo_apreciacion', tipoApreciacion);
+    if (filtros.centro_id) params = params.set('centro_id', String(filtros.centro_id));
+    if (filtros.fuente) params = params.set('fuente', filtros.fuente);
+    if (filtros.nota) params = params.set('nota', String(filtros.nota));
     return params;
   }
 }

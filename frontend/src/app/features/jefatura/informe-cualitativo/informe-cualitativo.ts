@@ -7,7 +7,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 
 import { descargar } from '../../secretaria/nomina/nomina-api';
-import { ComentarioCualitativo, InformeCualitativoApi, InformeCualitativoRespuesta, TipoApreciacion } from './informe-cualitativo-api';
+import { ComentarioCualitativo, FiltrosCualitativos, FuenteCualitativa, InformeCualitativoApi, InformeCualitativoRespuesta } from './informe-cualitativo-api';
 
 @Component({
   selector: 'app-informe-cualitativo',
@@ -18,9 +18,12 @@ import { ComentarioCualitativo, InformeCualitativoApi, InformeCualitativoRespues
 export class InformeCualitativo {
   private readonly api = inject(InformeCualitativoApi);
 
-  protected readonly columnas = ['tipo', 'fuente', 'estudiante', 'pregunta', 'respuesta', 'fecha'];
+  protected readonly columnas = ['centro', 'fuente', 'estudiante', 'pregunta', 'respuesta', 'nota', 'fecha'];
   protected readonly respuesta = signal<InformeCualitativoRespuesta | null>(null);
-  protected readonly tipo = signal<TipoApreciacion | null>(null);
+  protected readonly centroId = signal<number | null>(null);
+  protected readonly fuente = signal<FuenteCualitativa | null>(null);
+  protected readonly nota = signal<number | null>(null);
+  protected readonly ordenCentro = signal<'mejores' | 'peores' | null>(null);
   protected readonly cargando = signal(true);
   protected readonly exportando = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -28,65 +31,57 @@ export class InformeCualitativo {
   private readonly paginador = viewChild(MatPaginator);
 
   protected readonly periodo = computed(() => this.respuesta()?.periodo ?? null);
-  protected readonly tipos = computed(() => this.respuesta()?.catalogo.tipos_apreciacion ?? []);
+  protected readonly catalogo = computed(() => this.respuesta()?.catalogo);
+  protected readonly resumen = computed(() => this.respuesta()?.resumen);
   protected readonly total = computed(() => this.respuesta()?.data.length ?? 0);
+  protected readonly filtros = computed<FiltrosCualitativos>(() => ({ centro_id: this.centroId(), fuente: this.fuente(), nota: this.nota() }));
+  protected readonly centrosOrdenados = computed(() => {
+    const lista = [...(this.resumen()?.por_centro ?? [])];
+    const orden = this.ordenCentro();
+    if (orden === 'mejores') lista.sort((a, b) => (b.promedio ?? -1) - (a.promedio ?? -1));
+    if (orden === 'peores') lista.sort((a, b) => (a.promedio ?? 99) - (b.promedio ?? 99));
+    return lista;
+  });
 
   constructor() {
     this.cargar();
-    effect(() => {
-      this.filas.data = this.respuesta()?.data ?? [];
-    });
-    effect(() => {
-      this.filas.paginator = this.paginador() ?? null;
-    });
+    effect(() => { this.filas.data = this.respuesta()?.data ?? []; });
+    effect(() => { this.filas.paginator = this.paginador() ?? null; });
   }
 
   protected cargar(): void {
     this.cargando.set(true);
     this.error.set(null);
-    this.api.listar(this.tipo()).subscribe({
-      next: (respuesta) => {
-        this.respuesta.set(respuesta);
-        this.cargando.set(false);
-      },
-      error: () => {
-        this.cargando.set(false);
-        this.error.set('No se pudo cargar el informe cualitativo.');
-      },
+    this.api.listar(this.filtros()).subscribe({
+      next: (respuesta) => { this.respuesta.set(respuesta); this.cargando.set(false); },
+      error: () => { this.cargando.set(false); this.error.set('No se pudo cargar el informe cualitativo.'); },
     });
   }
 
-  protected cambiarTipo(valor: TipoApreciacion | null): void {
-    this.tipo.set(valor);
-    this.cargar();
+  protected cambiarCentro(valor: number | null): void { this.centroId.set(valor); this.cargar(); }
+  protected cambiarFuente(valor: FuenteCualitativa | null): void { this.fuente.set(valor); this.cargar(); }
+  protected cambiarNota(valor: number | null): void { this.nota.set(valor); this.cargar(); }
+  protected cambiarOrdenCentro(valor: 'mejores' | 'peores' | null): void { this.ordenCentro.set(valor); }
+
+  protected claseNota(nota: number | null): string {
+    if (nota == null) return 'nota--sin';
+    if (nota <= 2) return 'nota--baja';
+    if (nota === 3) return 'nota--media';
+    if (nota === 4) return 'nota--alta';
+    return 'nota--muy-alta';
   }
 
   protected exportar(): void {
     if (!this.periodo() || this.total() === 0) return;
     this.exportando.set(true);
-    this.api.exportar(this.tipo()).subscribe({
+    this.api.exportar(this.filtros()).subscribe({
       next: (contenido) => {
         this.exportando.set(false);
         const nombre = this.periodo()?.nombre ?? 'informe';
         const slug = nombre.normalize('NFD').replace(/[^\w\s]/g, '').trim().replace(/\s+/g, '_').toLowerCase();
-        const sufijo = this.tipo() ? `_${this.tipo()}` : '';
-        descargar(contenido, `informe_cualitativo_${slug}${sufijo}.xlsx`);
+        descargar(contenido, `informe_cualitativo_${slug}.xlsx`);
       },
-      error: () => {
-        this.exportando.set(false);
-        this.error.set('No se pudo exportar el informe cualitativo.');
-      },
+      error: () => { this.exportando.set(false); this.error.set('No se pudo exportar el informe cualitativo.'); },
     });
-  }
-
-  protected claseTipo(tipo: string): string {
-    switch (tipo) {
-      case 'fortaleza':
-        return 'tipo--fortaleza';
-      case 'debilidad':
-        return 'tipo--debilidad';
-      default:
-        return 'tipo--observacion';
-    }
   }
 }

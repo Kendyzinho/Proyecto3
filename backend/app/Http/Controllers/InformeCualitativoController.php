@@ -16,13 +16,15 @@ class InformeCualitativoController extends Controller
     public function index(FiltrarInformeCualitativoRequest $request): JsonResponse
     {
         $periodo = Periodo::actual();
-        $tipo = $request->validated('tipo_apreciacion');
+        $filtros = $this->filtros($request);
+        $resultado = $this->service->listar($periodo, $filtros);
 
         return response()->json([
             'periodo' => $periodo ? ['id' => $periodo->id, 'nombre' => $periodo->nombre()] : null,
-            'catalogo' => ['tipos_apreciacion' => InformeCualitativoService::TIPOS],
-            'filtros' => ['tipo_apreciacion' => $tipo ?: null],
-            'data' => $this->service->listar($periodo, $tipo)->values(),
+            'catalogo' => $this->service->catalogo($periodo),
+            'filtros' => $filtros,
+            'data' => $resultado['data'],
+            'resumen' => $resultado['resumen'],
         ]);
     }
 
@@ -31,13 +33,23 @@ class InformeCualitativoController extends Controller
         $periodo = Periodo::actual();
         abort_if($periodo === null, 404, 'No hay un período académico activo.');
 
-        $tipo = $request->validated('tipo_apreciacion');
+        $filtros = $this->filtros($request);
 
         return response()
             ->download(
-                $this->service->exportar($periodo, $tipo, $lector),
+                $this->service->exportar($periodo, $filtros, $lector),
                 "informe_cualitativo_{$periodo->anio}-{$periodo->semestre}.xlsx"
             )
             ->deleteFileAfterSend();
+    }
+
+    private function filtros(FiltrarInformeCualitativoRequest $request): array
+    {
+        $v = $request->validated();
+        return [
+            'centro_id' => isset($v['centro_id']) ? (int) $v['centro_id'] : null,
+            'fuente' => $v['fuente'] ?? null,
+            'nota' => isset($v['nota']) ? (int) $v['nota'] : null,
+        ];
     }
 }

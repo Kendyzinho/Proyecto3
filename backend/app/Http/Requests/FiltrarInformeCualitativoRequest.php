@@ -15,14 +15,18 @@ class FiltrarInformeCualitativoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'tipo_apreciacion' => ['sometimes', 'nullable', Rule::in(['fortaleza', 'debilidad', 'observacion'])],
+            'centro_id' => ['sometimes', 'nullable', 'integer', 'exists:centros_practica,id'],
+            'fuente' => ['sometimes', 'nullable', Rule::in(['informe', 'encuesta', 'pauta'])],
+            'nota' => ['sometimes', 'nullable', 'integer', 'between:1,5'],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'tipo_apreciacion.in' => 'Selecciona un tipo de apreciación válido.',
+            'centro_id.exists' => 'Selecciona un centro válido.',
+            'fuente.in' => 'Selecciona una fuente válida.',
+            'nota.between' => 'La nota debe estar entre 1 y 5.',
         ];
     }
 }
