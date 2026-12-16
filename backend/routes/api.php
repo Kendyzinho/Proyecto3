@@ -68,6 +68,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('rol:coordinadora,jefe')->prefix('coordinacion')->group(function () {
         // HU-24: indicadores agregados y exportación para acreditación, filtrados por período.
         Route::get('/estadisticas-acreditacion/periodos', [EstadisticasAcreditacionController::class, 'periodos']);
+        Route::get('/estadisticas-acreditacion/opciones', [EstadisticasAcreditacionController::class, 'opciones']);
         Route::get('/estadisticas-acreditacion', [EstadisticasAcreditacionController::class, 'show']);
         Route::get('/estadisticas-acreditacion/exportar', [EstadisticasAcreditacionController::class, 'exportar']);
         // HU-17: expediente consolidado de una práctica para Coordinación y Jefatura.

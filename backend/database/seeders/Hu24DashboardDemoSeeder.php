@@ -25,6 +25,7 @@ class Hu24DashboardDemoSeeder extends Seeder
 {
     private const ANIO = 2026;
     private const EMAIL_COORDINADORA = 'demo.hu24.coordinadora@uta.cl';
+    private const EMAIL_JEFE = 'demo.hu24.jefe@uta.cl';
     private const PASSWORD = 'DemoHU2026!';
     private const RUT_INICIAL = 22345678;
 
@@ -33,11 +34,17 @@ class Hu24DashboardDemoSeeder extends Seeder
             ['presencial', 'Sí', ['Diseño gráfico y diagramación', 'Branding'], 'finalizada', 'aprobado'],
             ['a_distancia', 'No', ['Diseño y desarrollo web', 'Publicidad y marketing digital'], 'finalizada', 'reprobado'],
             ['mixta', 'Sí', ['Producción audiovisual', 'Fotografía profesional'], 'finalizada', null],
+            ['presencial', 'No', ['Animación digital', 'Diseño y desarrollo web'], 'finalizada', 'aprobado'],
+            ['a_distancia', 'Sí', ['Diseño gráfico y diagramación', 'Publicidad y marketing digital'], 'finalizada', 'reprobado'],
+            ['mixta', 'No', ['Fotografía profesional', 'Producción audiovisual'], 'finalizada', 'aprobado'],
         ],
         2 => [
             ['mixta', 'Sí', ['Animación digital', 'Producción audiovisual'], 'finalizada', 'aprobado'],
             ['mixta', 'No', ['Diseño gráfico y diagramación', 'Publicidad y marketing digital'], 'finalizada', 'reprobado'],
             ['a_distancia', 'No', ['Diseño y desarrollo web', 'Branding'], 'finalizada', 'aprobado'],
+            ['presencial', 'Sí', ['Fotografía profesional', 'Diseño gráfico y diagramación'], 'finalizada', 'reprobado'],
+            ['a_distancia', 'No', ['Animación digital', 'Publicidad y marketing digital'], 'finalizada', 'aprobado'],
+            ['presencial', 'Sí', ['Producción audiovisual', 'Diseño y desarrollo web'], 'finalizada', 'aprobado'],
         ],
     ];
 
@@ -54,9 +61,9 @@ class Hu24DashboardDemoSeeder extends Seeder
             }
         }
         foreach ([['tipos_practica', 'horas_presenciales_requeridas'], ['tipos_practica', 'horas_autonomas_requeridas'],
-            ['habilitaciones', 'horas_presenciales_requeridas'], ['habilitaciones', 'horas_autonomas_requeridas']] as [$tabla, $columna]) {
+            ['habilitaciones', 'horas_presenciales_requeridas'], ['habilitaciones', 'horas_autonomas_requeridas'], ['estudiantes', 'genero']] as [$tabla, $columna]) {
             if (! Schema::hasColumn($tabla, $columna)) {
-                throw new RuntimeException('Falta aplicar la migración de categorías de horas. Desde backend ejecuta: php artisan migrate');
+                throw new RuntimeException("Falta la columna {$tabla}.{$columna}. Desde backend ejecuta: php artisan migrate");
             }
         }
 
@@ -65,6 +72,10 @@ class Hu24DashboardDemoSeeder extends Seeder
             $coordinadora = User::query()->updateOrCreate(
                 ['email' => self::EMAIL_COORDINADORA],
                 ['name' => 'Coordinadora Demo HU-24', 'password' => Hash::make(self::PASSWORD), 'rol' => 'coordinadora', 'fecha_baja' => null, 'motivo_baja' => null],
+            );
+            User::query()->updateOrCreate(
+                ['email' => self::EMAIL_JEFE],
+                ['name' => 'Jefe Demo HU-24', 'password' => Hash::make(self::PASSWORD), 'rol' => 'jefe', 'fecha_baja' => null, 'motivo_baja' => null],
             );
             $periodos = collect([1, 2])->map(fn (int $semestre) => Periodo::query()->firstOrCreate(
                 ['anio' => self::ANIO, 'semestre' => $semestre],
@@ -84,6 +95,10 @@ class Hu24DashboardDemoSeeder extends Seeder
                 ['nombre' => 'Supervisora Demo HU-24', 'telefono' => null, 'cargo' => 'Supervisión de práctica',
                     'unidad' => 'Diseño multimedia', 'fecha_alta' => '2025-01-01', 'fecha_baja' => null],
             );
+            // Si existe el set demo HU-17, se reutiliza solo su supervisor de demostración para variar el centro analizado.
+            $supervisoresDemo = Supervisor::query()->whereIn('correo', ['supervisor.hu24@example.test', 'supervisor.hu17@example.test'])
+                ->whereNull('fecha_baja')->orderBy('id')->get();
+            if ($supervisoresDemo->isEmpty()) $supervisoresDemo = collect([$supervisor]);
             $plantilla = DB::table('plantillas_instrumento')->where('instrumento', 'encuesta')
                 ->whereNull('tipo_practica_id')->orderByDesc('vigente_desde')->first();
             if (! $plantilla) throw new RuntimeException('No existe una plantilla de encuesta. Ejecuta PercepcionCentroSeeder.');
@@ -95,13 +110,17 @@ class Hu24DashboardDemoSeeder extends Seeder
                         'rut' => $this->rutDisponible($email), 'name' => 'Estudiante Demo HU-24 S'.$periodo->semestre.'-'.($indice + 1),
                         'password' => Hash::make(self::PASSWORD), 'rol' => null, 'fecha_baja' => null, 'motivo_baja' => null,
                     ]);
-                    $estudiante = Estudiante::query()->updateOrCreate(['user_id' => $usuario->id], ['anio_ingreso' => self::ANIO - 2]);
+                    $estudiante = Estudiante::query()->updateOrCreate(['user_id' => $usuario->id], [
+                        'anio_ingreso' => self::ANIO - 3 + $indice,
+                        'genero' => ['mujer', 'hombre', 'otro'][($indice + $periodo->semestre - 1) % 3],
+                    ]);
                     $habilitacion = Habilitacion::query()->updateOrCreate(
                         ['estudiante_id' => $estudiante->id, 'tipo_practica_id' => $tipo->id, 'periodo_id' => $periodo->id],
                         ['cumple_prerrequisito' => true, 'horas_requeridas' => (int) $tipo->horas_requeridas],
                     );
+                    $supervisorPractica = $supervisoresDemo[($indice + $periodo->semestre - 1) % $supervisoresDemo->count()];
                     $practica = Practica::query()->updateOrCreate(['habilitacion_id' => $habilitacion->id], [
-                        'supervisor_id' => $supervisor->id, 'origen' => 'asignacion', 'modalidad' => $modalidad,
+                        'supervisor_id' => $supervisorPractica->id, 'origen' => 'asignacion', 'modalidad' => $modalidad,
                         'tareas' => 'Actividades de diseño y comunicación visual para datos ficticios de acreditación.',
                         'fecha_inicio' => $periodo->semestre === 1 ? '2026-03-02' : '2026-08-03',
                         'fecha_fin' => $periodo->semestre === 1 ? '2026-06-26' : '2026-12-18',
@@ -132,9 +151,10 @@ class Hu24DashboardDemoSeeder extends Seeder
                 }
             }
 
-            $this->command?->info('Datos HU-24 listos: 3 prácticas formalizadas en cada semestre de 2026.');
+            $this->command?->info('Datos HU-24 listos: 6 prácticas formalizadas en cada semestre de 2026 (12 en total).');
             $this->command?->line('Coordinación: '.self::EMAIL_COORDINADORA.' / '.self::PASSWORD);
-            $this->command?->line('Filtra primero 1º semestre 2026 y luego 2º semestre 2026: verás distintas modalidades, remuneración, áreas y dictámenes.');
+            $this->command?->line('Jefatura: '.self::EMAIL_JEFE.' / '.self::PASSWORD);
+            $this->command?->line('Filtra por semestre, cohorte, género, modalidad, remuneración, área o dictamen para comparar grupos. Si ejecutaste Hu17FichaDemoSeeder, también habrá prácticas demo en su centro.');
             $this->command?->warn('Estudiantes, respuestas, centros y resultados HU-24 son datos ficticios de demostración.');
         });
     }
@@ -154,14 +174,19 @@ class Hu24DashboardDemoSeeder extends Seeder
             ]);
         }
 
+        $escalasPorEstudiante = [
+            [5, 5, 4, 5, 4, 5, 5], [2, 2, 3, 2, 3, 2, 2], [4, 3, 4, 4, 3, 4, 5],
+            [3, 4, 3, 3, 4, 3, 4], [1, 2, 2, 1, 2, 1, 2], [5, 4, 5, 4, 5, 5, 4],
+        ];
+        [$satisfaccion, $productos, $trato, $ambiente, $comunicacion, $aportes, $aprendizajes] = $escalasPorEstudiante[$indice % count($escalasPorEstudiante)];
         $respuestas = [
-            'satisfaccion_practica' => 4, 'satisfaccion_productos' => 4, 'satisfaccion_trato' => 5,
+            'satisfaccion_practica' => $satisfaccion, 'satisfaccion_productos' => $productos, 'satisfaccion_trato' => $trato,
             'remuneracion' => $remuneracion,
             'movilizacion' => $indice === 0 ? 'Sí' : 'No',
             'alimentacion' => $indice === 1 ? 'Sí' : 'No',
             'actividades_ajenas' => 'No',
             'labores_principales' => $labores,
-            'ambiente_laboral' => 4, 'comunicacion_equipo' => 4, 'valoracion_aportes' => 4, 'aprendizajes' => 5,
+            'ambiente_laboral' => $ambiente, 'comunicacion_equipo' => $comunicacion, 'valoracion_aportes' => $aportes, 'aprendizajes' => $aprendizajes,
             'habilidades_tecnicas' => 'Desarrolló herramientas de diseño, diagramación y producción de contenido digital.',
             'habilidades_interpersonales' => 'Fortaleció la comunicación, el trabajo en equipo y la organización de tareas.',
             'reflexion_practica' => 'La práctica permitió aplicar aprendizajes de la carrera en un contexto de trabajo real.',

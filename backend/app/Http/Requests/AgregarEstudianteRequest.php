@@ -20,6 +20,7 @@ class AgregarEstudianteRequest extends FormRequest
             'nombre' => ['required', 'string', 'max:255'],
             'correo' => ['required', 'string', 'max:255'],
             'anio_ingreso' => ['required', 'integer'],
+            'genero' => ['nullable', 'in:hombre,mujer,otro,prefiero_no_contestar'],
             'tipo_practica_id' => ['required', 'integer'],
             'cumple_prerrequisito' => ['required', 'boolean'],
             'area_ids' => ['sometimes', 'array'],

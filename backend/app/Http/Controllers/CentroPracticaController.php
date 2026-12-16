@@ -13,6 +13,7 @@ use App\Support\Rut;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -56,7 +57,14 @@ class CentroPracticaController extends Controller
             $query->whereNotNull('fecha_baja')->whereDate('fecha_baja', '<=', today());
         }
 
-        return response()->json(['data' => $query->orderBy('razon_social')->get()->map(fn (CentroPractica $centro) => $this->serializeCentro($centro, $esCoordinadora))]);
+        $centros = $query->orderBy('razon_social')->get();
+        $percepciones = $this->resumenPercepcionCentros($centros->pluck('id')->all());
+
+        return response()->json(['data' => $centros->map(function (CentroPractica $centro) use ($esCoordinadora, $percepciones) {
+            $data = $this->serializeCentro($centro, $esCoordinadora);
+            $data['percepcion_centro'] = $percepciones[$centro->id] ?? ['promedio_estrellas' => null, 'respuestas' => 0];
+            return $data;
+        })]);
     }
 
     public function show(Request $request, CentroPractica $centroPractica): JsonResponse
@@ -67,7 +75,7 @@ class CentroPracticaController extends Controller
             $this->restringirACentrosSeleccionables($query);
         }
 
-        return response()->json(['data' => $this->serializeCentro($query->firstOrFail(), $esCoordinadora)]);
+        return response()->json(['data' => $this->serializeCentro($query->firstOrFail(), $esCoordinadora, $esCoordinadora)]);
     }
 
     public function areas(): JsonResponse
@@ -373,7 +381,7 @@ class CentroPracticaController extends Controller
             });
     }
 
-    private function serializeCentro(CentroPractica $centro, bool $includeStudentHistory = false): array
+    private function serializeCentro(CentroPractica $centro, bool $includeStudentHistory = false, bool $includePerception = false): array
     {
         $data = $centro->toArray();
         $data['estado'] = $this->estadoCentro($centro);
@@ -397,6 +405,10 @@ class CentroPracticaController extends Controller
         $data['estado_acuerdo'] = $centro->es_interno
             ? 'exento'
             : ($data['acuerdos'][0]['estado'] ?? 'sin_acuerdo');
+        // La ficha muestra solo promedios de encuestas enviadas, nunca identidades ni respuestas individuales.
+        if ($includePerception) {
+            $data['percepcion_centro'] = $this->resumenPercepcionCentro($centro);
+        }
         $data['requerimientos'] = $centro->requerimientos->map(function ($requerimiento) use ($centro) {
             $ocupados = DB::table('practicas')
                 ->join('supervisores', 'supervisores.id', '=', 'practicas.supervisor_id')
@@ -434,6 +446,78 @@ class CentroPracticaController extends Controller
         })->values()->all() : [];
 
         return $data;
+    }
+
+    private function resumenPercepcionCentro(CentroPractica $centro): array
+    {
+        $claves = [
+            'satisfaccion_practica' => 'Satisfacción general de la práctica',
+            'satisfaccion_productos' => 'Satisfacción con los productos',
+            'satisfaccion_trato' => 'Trato recibido',
+            'ambiente_laboral' => 'Ambiente laboral',
+            'comunicacion_equipo' => 'Comunicación con el equipo',
+            'valoracion_aportes' => 'Valoración de los aportes',
+            'aprendizajes' => 'Aprendizajes logrados',
+        ];
+
+        $respuestas = DB::table('respuestas_instrumento as r')
+            ->join('plantillas_instrumento as pi', 'pi.id', '=', 'r.plantilla_id')
+            ->join('practicas as p', 'p.id', '=', 'r.practica_id')
+            ->join('supervisores as s', 's.id', '=', 'p.supervisor_id')
+            ->where('s.centro_id', $centro->id)
+            ->whereNotNull('r.fecha_envio')
+            ->where('pi.instrumento', 'encuesta')->whereNull('pi.tipo_practica_id')
+            ->whereRaw("(select hp.estado_nuevo from historiales_practica hp where hp.practica_id = p.id order by hp.fecha_hora desc, hp.id desc limit 1) in ('confirmada','en_curso','finalizada')")
+            ->whereRaw("r.id = (select r2.id from respuestas_instrumento r2 join plantillas_instrumento pi2 on pi2.id = r2.plantilla_id where r2.practica_id = r.practica_id and r2.fecha_envio is not null and pi2.instrumento = 'encuesta' and pi2.tipo_practica_id is null order by r2.fecha_envio desc, r2.id desc limit 1)")
+            ->select('r.id', 'r.practica_id')->get();
+
+        $valores = $respuestas->isEmpty() ? collect() : DB::table('detalles_respuesta as d')
+            ->join('items as i', 'i.id', '=', 'd.item_id')
+            ->join('opciones as o', 'o.id', '=', 'd.opcion_id')
+            ->whereIn('d.respuesta_id', $respuestas->pluck('id'))->whereIn('i.clave', array_keys($claves))
+            ->whereBetween('o.valor_numerico', [1, 5])
+            ->select('d.respuesta_id', 'i.clave', 'o.valor_numerico')->get();
+
+        $preguntas = collect($claves)->map(function (string $nombre, string $clave) use ($valores) {
+            $items = $valores->where('clave', $clave)->pluck('valor_numerico');
+            return ['clave' => $clave, 'nombre' => $nombre, 'promedio' => $items->isEmpty() ? null : round($items->avg(), 2), 'respuestas' => $items->count()];
+        })->values()->all();
+        $promediosPorRespuesta = $valores->groupBy('respuesta_id')
+            ->map(fn (Collection $items) => $items->avg('valor_numerico'));
+        $promedioCentro = $promediosPorRespuesta->isEmpty() ? null : round($promediosPorRespuesta->avg(), 2);
+
+        return [
+            'promedio_estrellas' => $promedioCentro,
+            'respuestas' => $promediosPorRespuesta->count(),
+            'preguntas' => $preguntas,
+            'formula' => 'Para cada estudiante se promedian sus estrellas respondidas (escala de 1 a 5); el puntaje del centro es el promedio de esos promedios individuales.',
+        ];
+    }
+
+    private function resumenPercepcionCentros(array $centroIds): array
+    {
+        if ($centroIds === []) return [];
+        $respuestas = DB::table('respuestas_instrumento as r')
+            ->join('plantillas_instrumento as pi', 'pi.id', '=', 'r.plantilla_id')
+            ->join('practicas as p', 'p.id', '=', 'r.practica_id')
+            ->join('supervisores as s', 's.id', '=', 'p.supervisor_id')
+            ->whereIn('s.centro_id', $centroIds)->whereNotNull('r.fecha_envio')
+            ->where('pi.instrumento', 'encuesta')->whereNull('pi.tipo_practica_id')
+            ->whereRaw("(select hp.estado_nuevo from historiales_practica hp where hp.practica_id = p.id order by hp.fecha_hora desc, hp.id desc limit 1) in ('confirmada','en_curso','finalizada')")
+            ->whereRaw("r.id = (select r2.id from respuestas_instrumento r2 join plantillas_instrumento pi2 on pi2.id = r2.plantilla_id where r2.practica_id = r.practica_id and r2.fecha_envio is not null and pi2.instrumento = 'encuesta' and pi2.tipo_practica_id is null order by r2.fecha_envio desc, r2.id desc limit 1)")
+            ->select('r.id', 's.centro_id')->get();
+        if ($respuestas->isEmpty()) return [];
+        $porRespuesta = $respuestas->keyBy('id');
+        $valores = DB::table('detalles_respuesta as d')->join('items as i', 'i.id', '=', 'd.item_id')
+            ->join('opciones as o', 'o.id', '=', 'd.opcion_id')->whereIn('d.respuesta_id', $respuestas->pluck('id'))
+            ->whereIn('i.clave', ['satisfaccion_practica', 'satisfaccion_productos', 'satisfaccion_trato', 'ambiente_laboral', 'comunicacion_equipo', 'valoracion_aportes', 'aprendizajes'])
+            ->whereBetween('o.valor_numerico', [1, 5])->select('d.respuesta_id', 'o.valor_numerico')->get();
+        return $valores->groupBy('respuesta_id')->map(fn ($items) => [
+            'centro_id' => $porRespuesta[$items->first()->respuesta_id]->centro_id,
+            'promedio' => $items->avg('valor_numerico'),
+        ])->groupBy('centro_id')->map(fn ($items) => [
+            'promedio_estrellas' => round($items->avg('promedio'), 2), 'respuestas' => $items->count(),
+        ])->all();
     }
 
     private function estadoCentro(CentroPractica $centro): string

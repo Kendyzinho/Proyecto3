@@ -25,35 +25,49 @@ class EstadisticasAcreditacionController extends Controller
         ]);
     }
 
+    public function opciones(EstadisticasAcreditacionService $estadisticas): JsonResponse
+    {
+        return response()->json($estadisticas->opciones() + ['periodo_sugerido_id' => Periodo::actual()?->id]);
+    }
+
     public function show(Request $request, EstadisticasAcreditacionService $estadisticas): JsonResponse
     {
-        $datos = $request->validate(['periodo_id' => ['required', 'integer', 'exists:periodos,id']]);
-        $periodo = Periodo::findOrFail($datos['periodo_id']);
-
-        return response()->json(['data' => $estadisticas->construir($periodo)]);
+        $filtros = $this->validarFiltros($request);
+        return response()->json(['data' => $estadisticas->construir($filtros)]);
     }
 
     public function exportar(Request $request, EstadisticasAcreditacionService $estadisticas, LectorPlanilla $lector): BinaryFileResponse
     {
-        $datos = $request->validate(['periodo_id' => ['required', 'integer', 'exists:periodos,id']]);
-        $periodo = Periodo::findOrFail($datos['periodo_id']);
-        $metricas = $estadisticas->construir($periodo);
-        $filas = [
-            ['Prácticas formalizadas', $metricas['resumen']['practicas_formalizadas']],
-            ['Encuestas enviadas', $metricas['resumen']['encuestas_enviadas']],
-            ['Cobertura de encuesta (%)', $metricas['resumen']['cobertura_encuesta_porcentaje']],
-            ['Remuneración sí', $metricas['remuneracion']['si']],
-            ['Remuneración no', $metricas['remuneracion']['no']],
-            ['Remuneración sí (%)', $metricas['remuneracion']['porcentaje_si']],
-            ...array_map(fn (array $fila) => ['Modalidad: '.$fila['nombre'], $fila['cantidad'], $fila['porcentaje'].'%'], $metricas['modalidades']),
-            ...array_map(fn (array $fila) => ['Área: '.$fila['nombre'], $fila['cantidad'], $fila['porcentaje'].'%'], $metricas['areas']),
-            ['Dictámenes aprobados', $metricas['reprobacion']['aprobadas']],
-            ['Dictámenes reprobados', $metricas['reprobacion']['reprobadas']],
-            ['Tasa de reprobación (%)', $metricas['reprobacion']['porcentaje']],
-            ['Dictámenes pendientes', $metricas['reprobacion']['pendientes']],
-        ];
-        $ruta = $lector->crearPlanillaConEncabezados(['Indicador · '.$periodo->nombre(), 'Cantidad / valor', 'Porcentaje'], $filas);
+        $filtros = $this->validarFiltros($request);
+        $metricas = $estadisticas->construir($filtros);
+        $filas = array_map(fn (array $f) => [
+            $f['periodo'], $f['cohorte'], $f['genero'], $f['modalidad'], $f['centro'], $f['resultado'],
+            $f['remuneracion'], implode('; ', $f['areas']),
+            ...array_map(fn (array $escala) => $f['escalas'][$escala['clave']] ?? '', $metricas['satisfaccion']),
+        ], $metricas['filas_exportacion']);
+        $encabezados = ['Período', 'Año de ingreso', 'Género', 'Modalidad', 'Centro', 'Dictamen', 'Remuneración', 'Áreas de desempeño', ...array_column($metricas['satisfaccion'], 'nombre')];
+        $ruta = $lector->crearPlanillaConEncabezados($encabezados, $filas);
+        $nombre = count($metricas['periodos']) === 1
+            ? 'metricas-acreditacion-'.$metricas['periodos'][0]['anio'].'-'.$metricas['periodos'][0]['semestre'].'.xlsx'
+            : 'metricas-acreditacion-filtradas.xlsx';
 
-        return response()->download($ruta, 'metricas-acreditacion-'.$periodo->anio.'-'.$periodo->semestre.'.xlsx')->deleteFileAfterSend();
+        return response()->download($ruta, $nombre)->deleteFileAfterSend();
+    }
+
+    private function validarFiltros(Request $request): array
+    {
+        return $request->validate([
+            'periodos' => ['sometimes', 'array'], 'periodos.*' => ['integer', 'exists:periodos,id'],
+            'anios' => ['sometimes', 'array'], 'anios.*' => ['integer', 'min:2000', 'max:2100'],
+            'cohortes' => ['sometimes', 'array'], 'cohortes.*' => ['integer', 'min:1990', 'max:2100'],
+            'generos' => ['sometimes', 'array'], 'generos.*' => ['in:hombre,mujer,otro,prefiero_no_contestar,no_informado'],
+            'modalidades' => ['sometimes', 'array'], 'modalidades.*' => ['in:presencial,a_distancia,mixta'],
+            'centros' => ['sometimes', 'array'], 'centros.*' => ['integer', 'exists:centros_practica,id'],
+            'resultados' => ['sometimes', 'array'], 'resultados.*' => ['in:aprobado,reprobado,pendiente'],
+            'remuneraciones' => ['sometimes', 'array'], 'remuneraciones.*' => ['in:Sí,No,sin_respuesta'],
+            'areas' => ['sometimes', 'array'], 'areas.*' => ['string', 'max:255'],
+            'pregunta_grafico' => ['sometimes', 'string', 'in:satisfaccion_practica,satisfaccion_productos,satisfaccion_trato,ambiente_laboral,comunicacion_equipo,valoracion_aportes,aprendizajes'],
+            'valoraciones' => ['sometimes', 'array'], 'valoraciones.*' => ['integer', 'between:1,5'],
+        ]);
     }
 }

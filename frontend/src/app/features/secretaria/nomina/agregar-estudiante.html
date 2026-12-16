@@ -100,6 +100,19 @@
         </mat-form-field>
       </div>
 
+      @if (!elegido()) {
+        <mat-form-field>
+          <mat-label>Género (opcional)</mat-label>
+          <mat-select formControlName="genero">
+            <mat-option value="">No informado</mat-option>
+            <mat-option value="hombre">Hombre</mat-option>
+            <mat-option value="mujer">Mujer</mat-option>
+            <mat-option value="otro">Otro</mat-option>
+            <mat-option value="prefiero_no_contestar">Prefiero no contestar</mat-option>
+          </mat-select>
+        </mat-form-field>
+      }
+
       <mat-form-field>
         <mat-label>Áreas</mat-label>
         <mat-select formControlName="area_ids" multiple>

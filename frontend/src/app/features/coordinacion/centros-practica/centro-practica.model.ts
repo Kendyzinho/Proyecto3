@@ -63,6 +63,13 @@ export interface EstudianteCentro {
   fotoUrl?: string | null;
 }
 
+export interface PercepcionCentro {
+  promedio_estrellas: number | null;
+  respuestas: number;
+  preguntas?: Array<{ clave: string; nombre: string; promedio: number | null; respuestas: number }>;
+  formula?: string;
+}
+
 export interface CentroPractica {
   id: number;
   nombre: string;
@@ -85,4 +92,5 @@ export interface CentroPractica {
   estudiantes: EstudianteCentro[];
   motivoBaja?: string;
   fechaAlta?: string | null;
+  percepcion?: PercepcionCentro | null;
 }

@@ -35,6 +35,7 @@ export interface FilaRevisada {
   nombre: string;
   correo: string;
   anio_ingreso: number | string;
+  genero: string | null;
   practica: string;
   prerrequisito: string | null;
   cumple: boolean | null;
@@ -62,6 +63,7 @@ export interface EstudianteNomina {
   nombre: string;
   correo: string;
   anio_ingreso: number;
+  genero: string | null;
   practica: string;
   prerrequisito: string | null;
   cumple: boolean;
@@ -75,6 +77,7 @@ export interface EstudianteRegistrado {
   nombre: string;
   correo: string;
   anio_ingreso: number;
+  genero: string;
   area_ids: number[];
   activo: boolean;
 }

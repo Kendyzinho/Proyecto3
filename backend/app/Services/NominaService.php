@@ -76,6 +76,7 @@ class NominaService
             'nombre' => (string) $datos['nombre'],
             'correo' => (string) $datos['correo'],
             'anio_ingreso' => (string) $datos['anio_ingreso'],
+            'genero' => (string) ($datos['genero'] ?? ''),
             'practica' => $tipo?->nombre ?? '',
             'cumple' => $datos['cumple_prerrequisito'] ? 'Sí' : 'No',
             'areas' => Area::whereIn('id', $datos['area_ids'] ?? [])->pluck('nombre')->implode(';'),
@@ -115,6 +116,7 @@ class NominaService
                 'nombre' => $e->usuario->name,
                 'correo' => $e->usuario->email,
                 'anio_ingreso' => $e->anio_ingreso,
+                'genero' => $e->genero,
                 'area_ids' => $e->areas->pluck('id')->all(),
                 'activo' => $e->usuario->fecha_baja === null,
             ]);
@@ -134,6 +136,7 @@ class NominaService
                 'nombre' => $h->estudiante->usuario->name,
                 'correo' => $h->estudiante->usuario->email,
                 'anio_ingreso' => $h->estudiante->anio_ingreso,
+                'genero' => $h->estudiante->genero,
                 'practica' => $h->tipoPractica->nombre,
                 'prerrequisito' => $h->tipoPractica->prerrequisito,
                 'cumple' => $h->cumple_prerrequisito,
@@ -147,7 +150,7 @@ class NominaService
     public function exportar(Periodo $periodo): string
     {
         $filas = $this->listar($periodo)->map(fn (array $e) => [
-            $e['rut'], $e['nombre'], $e['correo'], $e['anio_ingreso'], $e['practica'], $e['cumple'] ? 'Sí' : 'No', implode('; ', $e['areas']),
+            $e['rut'], $e['nombre'], $e['correo'], $e['anio_ingreso'], $e['genero'] ?? '', $e['practica'], $e['cumple'] ? 'Sí' : 'No', implode('; ', $e['areas']),
         ])->all();
 
         return $this->lector->crearPlanilla($filas);
@@ -209,6 +212,15 @@ class NominaService
             $errores['anio_ingreso'] = 'Año de ingreso inválido';
         }
 
+        $genero = Str::of($fila['genero'] ?? '')->ascii()->lower()->squish()->toString();
+        $genero = match ($genero) {
+            '', 'no informado' => null,
+            'hombre' => 'hombre', 'mujer' => 'mujer', 'otro' => 'otro',
+            'prefiero no contestar', 'prefiero_no_contestar' => 'prefiero_no_contestar',
+            default => '__invalido__',
+        };
+        if ($genero === '__invalido__') $errores['genero'] = 'El género debe ser Hombre, Mujer, Otro o Prefiero no contestar.';
+
         $practica = Str::of($fila['practica'])->ascii()->lower()->squish()->toString();
         $tipo = $tipos->first(fn ($t) => Str::of($t->nombre)->ascii()->lower()->toString() === $practica);
         if ($tipo === null) {
@@ -248,6 +260,7 @@ class NominaService
             'nombre' => $nombre,
             'correo' => $correo,
             'anio_ingreso' => $anio === false ? $fila['anio_ingreso'] : $anio,
+            'genero' => $genero === '__invalido__' ? null : $genero,
             'tipo_practica_id' => $tipo?->id,
             'practica' => $tipo?->nombre ?? $fila['practica'],
             'prerrequisito' => $tipo?->prerrequisito,
@@ -299,7 +312,11 @@ class NominaService
             ['name' => $fila['nombre'], 'email' => $fila['correo'], 'password' => Str::password(32)],
         );
 
-        $estudiante = Estudiante::firstOrCreate(['user_id' => $usuario->id], ['anio_ingreso' => $fila['anio_ingreso']]);
+        $estudiante = Estudiante::firstOrCreate(['user_id' => $usuario->id], ['anio_ingreso' => $fila['anio_ingreso'], 'genero' => $fila['genero'] ?? null]);
+        if ($estudiante->genero === null && ! empty($fila['genero'])) {
+            $estudiante->genero = $fila['genero'];
+            $estudiante->save();
+        }
         $tipo = TipoPractica::findOrFail($fila['tipo_practica_id']);
         $estudiante->areas()->syncWithoutDetaching(Area::whereIn('nombre', $fila['areas'] ?? [])->pluck('id'));
 

@@ -47,6 +47,7 @@ export class AgregarEstudiante {
     correo: ['', [Validators.required, Validators.email]],
     tipo_practica_id: [0, Validators.min(1)],
     anio_ingreso: [new Date().getFullYear(), Validators.required],
+    genero: [''],
     cumple_prerrequisito: [true],
     area_ids: [[] as number[]],
   });
@@ -98,6 +99,7 @@ export class AgregarEstudiante {
       rut: estudiante.rut,
       correo: estudiante.correo,
       anio_ingreso: estudiante.anio_ingreso,
+      genero: estudiante.genero ?? '',
       area_ids: estudiante.area_ids,
     });
     this.form.controls.anio_ingreso.disable();
@@ -105,13 +107,13 @@ export class AgregarEstudiante {
   }
 
   protected empezarNuevo(): void {
-    this.form.reset();
+    this.form.reset({ genero: '' });
     this.form.controls.anio_ingreso.enable();
     this.nuevo.set(true);
   }
 
   protected volverABuscar(): void {
-    this.form.reset();
+    this.form.reset({ genero: '' });
     this.form.controls.anio_ingreso.enable();
     this.elegido.set(null);
     this.nuevo.set(false);

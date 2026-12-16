@@ -25,6 +25,10 @@
 .selector-area {
   width: 200px;
 }
+.selector-calificacion { width: 210px; }
+.estrellas-lista { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; color: #d99a16; }
+.estrellas-lista strong { color: #33485c; }
+.estrellas-lista small { color: #647588; }
 
 .tabla-scroll {
   overflow-x: auto;
@@ -152,6 +156,26 @@
   align-items: start;
   gap: 24px;
 }
+
+.percepcion-centro { min-width: 0; width: 100%; margin: 24px 0 0; padding: clamp(16px, 3vw, 28px); overflow: hidden; box-sizing: border-box; }
+.calificacion-centro { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; justify-content: start; gap: 12px 20px; width: 100%; min-width: 0; padding: 18px; box-sizing: border-box; background: #f8fafc; border-radius: 10px; }
+.calificacion-centro > strong { font-size: 1.6rem; color: #243e58; white-space: nowrap; }
+.calificacion-centro > strong span { font-size: .9rem; color: #647588; font-weight: 500; }
+.calificacion-centro > span { min-width: 0; color: #526579; overflow-wrap: anywhere; }
+.estrellas { display: flex; align-items: center; flex-wrap: nowrap; gap: 3px; color: #e5a11a; }
+.estrella { position: relative; display: inline-flex; flex: 0 0 28px; width: 28px; height: 28px; color: #cbd5df; }
+.estrella > mat-icon, .estrella__relleno > mat-icon { display: block; width: 28px; height: 28px; font-size: 28px; line-height: 28px; }
+.estrella__relleno { position: absolute; inset: 0 auto 0 0; overflow: hidden; color: #e5a11a; white-space: nowrap; }
+.percepcion-centro > .secundario { margin: 20px 0; padding: 0; line-height: 1.55; overflow-wrap: anywhere; }
+.percepcion-preguntas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; min-width: 0; }
+.percepcion-preguntas .fila-grafico { min-width: 0; margin: 0; padding: 12px; background: #fbfcfd; border: 1px solid #e5ebf0; border-radius: 9px; }
+.percepcion-preguntas .fila-grafico > div:first-child { align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+.percepcion-preguntas .fila-grafico > div:first-child span { min-width: 0; overflow-wrap: anywhere; }
+.percepcion-preguntas .fila-grafico strong { flex: 0 0 auto; }
+.barra { height: 10px; border-radius: 8px; background: #e8eef4; overflow: hidden; }
+.barra--estrellas span { display: block; height: 100%; background: linear-gradient(90deg, #d39b2a, #f0c64e); border-radius: inherit; }
+.percepcion-centro > small { display: block; margin-top: 18px; color: #647588; line-height: 1.5; }
+@media (max-width: 700px) { .calificacion-centro { grid-template-columns: auto auto; }.calificacion-centro > span { grid-column: 1 / -1; }.percepcion-preguntas { grid-template-columns: minmax(0, 1fr); } }
 
 .lista-datos {
   margin: 0;

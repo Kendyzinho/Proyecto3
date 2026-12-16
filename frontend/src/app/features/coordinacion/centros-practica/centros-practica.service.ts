@@ -4,6 +4,7 @@ import { Observable, concatMap, forkJoin, from, map, of, switchMap, toArray } fr
 
 import {
   CentroPractica,
+  PercepcionCentro,
   CuentaSupervisorEncontrada,
   CuentaSupervisorResultado,
   CupoCentro,
@@ -84,11 +85,17 @@ interface CentroApi {
     estado: string | null;
     resultado: string | null;
   }>;
+  percepcion_centro?: PercepcionCentro | null;
 }
 
 @Injectable({ providedIn: 'root' })
 export class CentrosPracticaService {
   private readonly http = inject(HttpClient);
+
+  detalle(centroId: number): Observable<CentroPractica> {
+    return this.http.get<Respuesta<CentroApi>>(`/api/centros-practica/${centroId}`)
+      .pipe(map(({ data }) => this.mapearCentro(data)));
+  }
 
   listar(): Observable<CatalogoInicial> {
     return forkJoin({
@@ -299,6 +306,7 @@ export class CentrosPracticaService {
           resultado: this.esResultado(estudiante.resultado) ? estudiante.resultado : null,
         }];
       }),
+      percepcion: centro.percepcion_centro ?? null,
       motivoBaja: centro.motivo_baja ?? undefined,
       fechaAlta: centro.fecha_alta,
     };

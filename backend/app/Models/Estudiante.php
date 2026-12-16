@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Estudiante extends Model
 {
-    protected $fillable = ['user_id', 'anio_ingreso'];
+    protected $fillable = ['user_id', 'anio_ingreso', 'genero'];
 
     public function user(): BelongsTo
     {
