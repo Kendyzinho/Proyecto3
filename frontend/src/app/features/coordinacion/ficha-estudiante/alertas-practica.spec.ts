@@ -10,7 +10,8 @@ import { AlertaFicha, AlertasPractica } from './alertas-practica';
 // HU-14: alertas de la práctica dentro de la ficha del estudiante
 describe('AlertasPractica', () => {
   const alerta = (id: number, cambios: Partial<AlertaFicha> = {}): AlertaFicha => ({
-    id, tipo: 'abandono', fecha_referencia: '2026-11-11', fecha_atencion: null, atendida_por: null, nota: null, fecha_resolucion: null, ...cambios,
+    id, tipo: 'abandono', motivo: null, descripcion: null, reportada_por: null, fecha_referencia: '2026-11-11',
+    fecha_generada: '2026-11-12T08:00:00-03:00', fecha_atencion: null, atendida_por: null, nota: null, fecha_resolucion: null, ...cambios,
   });
   const actualizar = vi.fn();
 
@@ -50,6 +51,17 @@ describe('AlertasPractica', () => {
     expect(texto).toContain('Atendida por Diana Pérez el 18/11: Llamé al supervisor.');
     expect(texto).toContain('Se resolvió el 20/11');
     expect(texto).not.toContain('·');
+  });
+
+  it('muestra el motivo y lo que escribió el supervisor', async () => {
+    const { el } = await crear([
+      alerta(4, { tipo: 'supervisor', motivo: 'conducta', fecha_referencia: null, reportada_por: 'Sergio Paredes', descripcion: 'Llegó tarde tres veces.' }),
+    ], []);
+
+    const texto = el.textContent ?? '';
+    expect(texto).toContain('Alerta del supervisor: Conducta o actitud');
+    expect(texto).toContain('Sergio Paredes, el 12/11: Llegó tarde tres veces.');
+    expect(el.querySelector('.luz--roja')).not.toBeNull();
   });
 
   it('marca como atendida con una nota y avisa a la campana', async () => {

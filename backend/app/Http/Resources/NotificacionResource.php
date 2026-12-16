@@ -20,6 +20,7 @@ class NotificacionResource extends JsonResource
         return [
             'id' => $alerta->id,
             'tipo' => $alerta->tipo,
+            'motivo' => $alerta->motivo,
             'fecha_referencia' => $alerta->fecha_referencia?->toDateString(),
             'practica_id' => $practica->id,
             'estudiante' => $practica->habilitacion->estudiante->usuario->name,

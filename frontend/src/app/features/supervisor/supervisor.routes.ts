@@ -30,6 +30,12 @@ export default [
         title: 'Confirmar asistencia',
         loadComponent: () => import('./confirmacion-semanal/confirmacion-semanal').then((m) => m.ConfirmacionSemanal),
       },
+      // Alertas que el supervisor(a) genera sobre sus estudiantes
+      {
+        path: 'alertas',
+        title: 'Alertas',
+        loadComponent: () => import('./alertas/alertas-supervisor').then((m) => m.AlertasSupervisor),
+      },
     
     ],
     

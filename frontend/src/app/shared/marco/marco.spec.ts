@@ -114,6 +114,16 @@ describe('Marco', () => {
       expect(abrir).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ data: 4 }));
     });
 
+    it('a Jefatura le muestra la alerta que generó el supervisor con su motivo', async () => {
+      const { el } = await abrirComo('jefe', [
+        { id: 11, tipo: 'supervisor', motivo: 'desempeno', fecha_referencia: null, practica_id: 6, estudiante: 'Camila Rojas Pizarro', otras: 0, enlace: null },
+      ]);
+
+      const item = el.querySelector<HTMLButtonElement>('.notificaciones__lista button')!;
+      expect(item.textContent).toContain('Camila Rojas Pizarro');
+      expect(item.textContent).toContain('Alerta del supervisor: Desempeño');
+    });
+
     it('al estudiante le habla de su bitácora y lo lleva a ella', async () => {
       const { el } = await abrirComo('estudiante', [lineas[0]]);
       const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);

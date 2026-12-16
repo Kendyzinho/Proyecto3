@@ -5,14 +5,19 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 
-import { LUZ_ALERTA, TipoAlerta, fechaCorta, textoAlerta } from '../../../core/models/alerta';
+import { LUZ_ALERTA, MotivoAlerta, TipoAlerta, fechaCorta, textoAlerta } from '../../../core/models/alerta';
 import { NotificacionesAlertas } from '../../../shared/marco/notificaciones-alertas';
 import { mensajeDeError } from '../../secretaria/usuarios/usuarios-api';
 
 export interface AlertaFicha {
   id: number;
   tipo: TipoAlerta;
+  // Solo en las que genera el supervisor(a)
+  motivo: MotivoAlerta | null;
+  descripcion: string | null;
+  reportada_por: string | null;
   fecha_referencia: string | null;
+  fecha_generada: string;
   fecha_atencion: string | null;
   atendida_por: string | null;
   nota: string | null;
@@ -37,6 +42,7 @@ export interface AlertaFicha {
                 <span [class]="'luz luz--' + luces[alerta.tipo]" aria-hidden="true"></span>
                 <div class="alertas__cuerpo">
                   <span>{{ texto(alerta) }}</span>
+                  @if (alerta.descripcion) { <small>{{ reporte(alerta) }}</small> }
                   @if (!soloLectura() && atendiendo() === alerta.id) {
                     <form class="atender" (ngSubmit)="guardar(alerta)">
                       <mat-form-field subscriptSizing="dynamic">
@@ -68,6 +74,7 @@ export interface AlertaFicha {
                 <span [class]="'luz luz--' + luces[alerta.tipo]" aria-hidden="true"></span>
                 <div class="alertas__cuerpo">
                   <span>{{ texto(alerta) }}</span>
+                  @if (alerta.descripcion) { <small>{{ reporte(alerta) }}</small> }
                   <small>{{ cierre(alerta) }}</small>
                 </div>
               </li>
@@ -85,7 +92,7 @@ export interface AlertaFicha {
     .alertas li { display: flex; align-items: center; gap: 10px 14px; }
     .alertas--historial li, .alertas li:has(form) { align-items: flex-start; }
     .alertas__cuerpo { display: grid; flex: 1; gap: 2px; min-width: 0; }
-    .alertas__cuerpo small { color: #5b6b80; font-size: 13px; overflow-wrap: anywhere; }
+    .alertas__cuerpo small { color: #5b6b80; font-size: 13px; overflow-wrap: anywhere; white-space: pre-line; }
     .alertas--historial span { color: #5b6b80; }
     .luz { flex: none; width: 10px; height: 10px; border-radius: 50%; }
     .alertas--historial .luz, li:has(form) .luz { margin-top: 6px; }
@@ -121,7 +128,12 @@ export class AlertasPractica {
   }
 
   protected texto(alerta: AlertaFicha): string {
-    return textoAlerta(alerta.tipo, alerta.fecha_referencia);
+    return textoAlerta(alerta.tipo, alerta.fecha_referencia, alerta.motivo);
+  }
+
+  // Lo que escribió el supervisor(a), con su nombre y la fecha
+  protected reporte(alerta: AlertaFicha): string {
+    return `${alerta.reportada_por ?? 'Supervisor(a)'}, el ${fechaCorta(alerta.fecha_generada)}: ${alerta.descripcion}`;
   }
 
   protected cierre(alerta: AlertaFicha): string {

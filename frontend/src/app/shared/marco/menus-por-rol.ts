@@ -48,6 +48,7 @@ export const MENUS_POR_ROL: Record<Rol, OpcionMenu[]> = {
   supervisor: [
     { texto: 'Informes confidenciales', icono: 'assignment', ruta: '/supervisor' },
     { texto: 'Asistencia semanal', icono: 'fact_check', ruta: '/supervisor/asistencia' },
+    { texto: 'Alertas', icono: 'add_alert', ruta: '/supervisor/alertas' },
 
   ],
 };

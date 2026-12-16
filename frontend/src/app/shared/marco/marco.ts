@@ -113,7 +113,7 @@ export class Marco {
     const dia = fechaCorta(linea.fecha_referencia);
     if (this.rol() === 'estudiante') return linea.tipo === 'abandono' ? `Desde el ${dia}` : `Del ${dia}`;
     if (this.rol() === 'supervisor') return `Semana del ${dia} sin confirmar`;
-    const texto = textoAlerta(linea.tipo, linea.fecha_referencia);
+    const texto = textoAlerta(linea.tipo, linea.fecha_referencia, linea.motivo);
     if (linea.otras === 0) return texto;
     return `${texto}, y ${linea.otras} ${linea.otras === 1 ? 'alerta' : 'alertas'} más`;
   }

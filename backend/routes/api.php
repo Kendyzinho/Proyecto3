@@ -20,6 +20,7 @@ use App\Http\Controllers\PracticaExcepcionalController;
 use App\Http\Controllers\PautaVisitaController;
 use App\Http\Controllers\PercepcionCentroController;
 use App\Http\Controllers\SolicitudPracticaController;
+use App\Http\Controllers\SupervisorAlertaController;
 use App\Http\Controllers\SupervisorInformeController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\VisitaTecnicaController;
@@ -122,6 +123,10 @@ Route::middleware('auth:sanctum')->group(function () {
             ->whereNumber('practica')->where('semana', '\d{4}-\d{2}-\d{2}');
         Route::post('/asistencia/{practica}/{semana}', [ConfirmacionSemanalController::class, 'store'])
             ->whereNumber('practica')->where('semana', '\d{4}-\d{2}-\d{2}');
+
+        // Alertas que genera el supervisor(a) sobre sus estudiantes
+        Route::get('/alertas', [SupervisorAlertaController::class, 'index']);
+        Route::post('/alertas', [SupervisorAlertaController::class, 'store'])->middleware('throttle:10,1');
     });
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);

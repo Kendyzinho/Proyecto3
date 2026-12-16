@@ -14,7 +14,8 @@ use Illuminate\Validation\ValidationException;
 // HU-14: alertas tempranas sobre las prácticas en curso
 class AlertaService
 {
-    private const ORDEN = ['abandono' => 0, 'inasistencia' => 1, 'sin_confirmar' => 2];
+    // La que reporta el supervisor(a) va justo después del abandono
+    private const ORDEN = ['abandono' => 0, 'supervisor' => 1, 'inasistencia' => 2, 'sin_confirmar' => 3];
 
     private const CARGA = ['practica.habilitacion.estudiante.usuario', 'practica.supervisor'];
 
@@ -56,10 +57,13 @@ class AlertaService
             ->values();
     }
 
-    // Ficha del estudiante (HU-17): pendientes para atender e historial de las cerradas
-    public function dePractica(Practica $practica): array
+    // Ficha del estudiante (HU-17): pendientes para atender e historial de las cerradas.
+    // Las que genera el supervisor(a) solo las ven Coordinación y Jefatura
+    public function dePractica(Practica $practica, User $usuario): array
     {
-        $alertas = Alerta::where('practica_id', $practica->id)->with('coordinadora')->get();
+        $alertas = Alerta::where('practica_id', $practica->id)
+            ->when(! $usuario->gestionaPracticas(), fn ($q) => $q->where('tipo', '!=', 'supervisor'))
+            ->with(['coordinadora', 'reportadaPor'])->get();
         [$cerradas, $pendientes] = $alertas->partition(fn (Alerta $alerta) => $alerta->estaCerrada());
 
         return [

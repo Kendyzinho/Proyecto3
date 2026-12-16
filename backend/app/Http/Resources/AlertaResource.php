@@ -13,6 +13,10 @@ class AlertaResource extends JsonResource
         return [
             'id' => $this->id,
             'tipo' => $this->tipo,
+            // Solo en las que genera el supervisor(a)
+            'motivo' => $this->motivo,
+            'descripcion' => $this->descripcion,
+            'reportada_por' => $this->reportadaPor?->name,
             'fecha_referencia' => $this->fecha_referencia?->toDateString(),
             'fecha_generada' => $this->fecha_generada->toIso8601String(),
             'fecha_atencion' => $this->fecha_atencion?->toIso8601String(),

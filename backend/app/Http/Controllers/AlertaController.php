@@ -30,7 +30,7 @@ class AlertaController extends Controller
 
     public function dePractica(Request $request, Practica $practica): JsonResponse
     {
-        $alertas = $this->alertas->dePractica($practica);
+        $alertas = $this->alertas->dePractica($practica, $request->user());
 
         return response()->json(['data' => [
             'pendientes' => AlertaResource::collection($alertas['pendientes'])->resolve($request),

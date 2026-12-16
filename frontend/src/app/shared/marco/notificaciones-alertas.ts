@@ -1,13 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 
-import { TipoAlerta } from '../../core/models/alerta';
+import { MotivoAlerta, TipoAlerta } from '../../core/models/alerta';
 import { Auth } from '../../core/services/auth';
 
 // Una línea de la campana tal como la entrega la API
 export interface Notificacion {
   id: number;
   tipo: TipoAlerta;
+  motivo: MotivoAlerta | null; // Solo en las que genera el supervisor(a)
   fecha_referencia: string | null;
   practica_id: number;
   estudiante: string;

@@ -12,9 +12,17 @@ class Alerta extends Model
 {
     protected $table = 'alertas';
 
+    // Motivos que puede elegir el supervisor(a) al generar una alerta
+    public const MOTIVOS = [
+        'conducta' => 'Conducta o actitud',
+        'desempeno' => 'Desempeño',
+        'asistencia' => 'Asistencia o puntualidad',
+        'otro' => 'Otro',
+    ];
+
     protected $fillable = [
-        'practica_id', 'coordinadora_id', 'tipo', 'fecha_referencia', 'fecha_generada',
-        'fecha_atencion', 'fecha_resolucion', 'nota_atencion',
+        'practica_id', 'coordinadora_id', 'tipo', 'motivo', 'descripcion', 'reportada_por', 'fecha_referencia',
+        'fecha_generada', 'fecha_atencion', 'fecha_resolucion', 'nota_atencion',
     ];
 
     protected function casts(): array
@@ -36,6 +44,12 @@ class Alerta extends Model
     public function coordinadora(): BelongsTo
     {
         return $this->belongsTo(User::class, 'coordinadora_id');
+    }
+
+    // Supervisor(a) que generó la alerta; vacío en las que genera el sistema
+    public function reportadaPor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reportada_por');
     }
 
     // Lo que todavía le toca revisar a la Coordinadora
