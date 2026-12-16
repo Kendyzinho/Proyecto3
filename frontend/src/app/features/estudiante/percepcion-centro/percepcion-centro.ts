@@ -5,6 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
 
 type Respuestas = Record<string, string | number | string[] | null>;
@@ -13,7 +14,7 @@ interface Practica { id: number; tipo: string; centro: string; estado: string; p
 
 @Component({
   selector: 'app-percepcion-centro',
-  imports: [FormsModule, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [FormsModule, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, MatRadioModule, MatSelectModule],
   templateUrl: './percepcion-centro.html',
   styleUrl: './percepcion-centro.scss',
 })
@@ -52,6 +53,7 @@ export class PercepcionCentro {
     reflexion_practica: 16,
   };
   protected readonly opcionesEscala = [1, 2, 3, 4, 5];
+  protected readonly hoverEscala: Record<string, number> = {};
   protected respuesta: Respuestas = this.respuestaVacia();
 
   constructor() {
@@ -71,6 +73,7 @@ export class PercepcionCentro {
   protected valorTexto(key: string): string { return String(this.respuesta[key] ?? ''); }
   protected numeroPregunta(key: string): number { return this.numeracion[key]; }
   protected valorNumero(key: string): number | null { const valor = this.respuesta[key]; return typeof valor === 'number' ? valor : valor ? Number(valor) : null; }
+  protected valorMostrado(key: string): number { return this.hoverEscala[key] || this.valorNumero(key) || 0; }
   protected estaMarcada(key: string, opcion: string): boolean { return Array.isArray(this.respuesta[key]) && (this.respuesta[key] as string[]).includes(opcion); }
 
   protected cambiarRespuesta(key: string, valor: string | number): void {

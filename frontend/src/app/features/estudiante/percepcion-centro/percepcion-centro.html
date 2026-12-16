@@ -21,19 +21,26 @@
         @if (mostrarCondicional(pregunta.key)) {
           <fieldset class="pregunta">
             <legend>{{ numeroPregunta(pregunta.key) }}. {{ pregunta.label }} <span aria-hidden="true">*</span></legend>
-            @if (pregunta.type === 'scale' || pregunta.type === 'choice') {
-              <mat-form-field appearance="outline" class="respuesta-cerrada">
-                <mat-label>{{ pregunta.type === 'scale' ? 'Selecciona una valoración' : 'Selecciona una opción' }}</mat-label>
-                <mat-select [name]="pregunta.key" [ngModel]="pregunta.type === 'scale' ? valorNumero(pregunta.key) : valorTexto(pregunta.key)" (ngModelChange)="cambiarRespuesta(pregunta.key, $event)" required>
-                  @if (pregunta.type === 'scale') {
-                    @for (valor of opcionesEscala; track valor) {
-                      <mat-option [value]="valor">{{ pregunta.options?.[valor - 1] }}</mat-option>
-                    }
-                  } @else {
-                    @for (opcion of pregunta.options; track opcion) { <mat-option [value]="opcion">{{ opcion }}</mat-option> }
-                  }
-                </mat-select>
-              </mat-form-field>
+            @if (pregunta.type === 'scale') {
+              <div class="estrellas" role="radiogroup" [attr.aria-label]="pregunta.label">
+                @for (valor of opcionesEscala; track valor) {
+                  <label class="estrella" (mouseenter)="hoverEscala[pregunta.key] = valor" (mouseleave)="hoverEscala[pregunta.key] = 0">
+                    <input type="radio" [name]="pregunta.key" [value]="valor"
+                      [checked]="valorNumero(pregunta.key) === valor"
+                      [attr.aria-label]="valor + ' de 5 estrellas'"
+                      (change)="cambiarRespuesta(pregunta.key, valor)" required>
+                    <span [class.estrella--activa]="valor <= valorMostrado(pregunta.key)" aria-hidden="true">{{ valor <= valorMostrado(pregunta.key) ? '★' : '☆' }}</span>
+                  </label>
+                }
+              </div>
+            }
+            @if (pregunta.type === 'choice') {
+              <mat-radio-group class="opciones-unicas" [name]="pregunta.key" [ngModel]="valorTexto(pregunta.key)"
+                (ngModelChange)="cambiarRespuesta(pregunta.key, $event)" [attr.aria-label]="pregunta.label" required>
+                @for (opcion of pregunta.options; track opcion) {
+                  <mat-radio-button [value]="opcion">{{ opcion }}</mat-radio-button>
+                }
+              </mat-radio-group>
             }
             @if (pregunta.type === 'multiple') {
               <div class="opciones-multiples" [attr.aria-label]="pregunta.label">

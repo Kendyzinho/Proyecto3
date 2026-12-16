@@ -1,6 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatRadioGroupHarness } from '@angular/material/radio/testing';
 import { PercepcionCentro } from './percepcion-centro';
 
 describe('Percepción del centro', () => {
@@ -24,6 +26,54 @@ describe('Percepción del centro', () => {
     expect(componente.preguntas.find((p: any) => p.key === 'labores_principales').options).toHaveLength(8);
     expect(fixture.nativeElement.textContent).toContain('¿Recibió ayuda para movilización?');
     expect(fixture.nativeElement.textContent).toContain('¿Cuál es su principal reflexión');
+    expect(fixture.nativeElement.querySelectorAll('.estrellas')).toHaveLength(7);
+    expect(fixture.nativeElement.querySelectorAll('.estrellas input[type="radio"]')).toHaveLength(35);
+    expect(fixture.nativeElement.querySelector('mat-select[name="satisfaccion_practica"]')).toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('mat-radio-group')).toHaveLength(4);
+    expect(fixture.nativeElement.querySelectorAll('mat-radio-button')).toHaveLength(10);
+    expect(fixture.nativeElement.querySelectorAll('.opciones-multiples mat-checkbox')).toHaveLength(8);
+    http.verify();
+  });
+
+  it('muestra Sí y No sin desplegable y permite cambiar la respuesta', async () => {
+    const { fixture, http, componente } = await crearComponente();
+    componente.seleccionar(7);
+    fixture.detectChanges();
+    const grupo = fixture.nativeElement.querySelectorAll('mat-radio-group')[0];
+    expect(grupo.textContent).toContain('Sí');
+    expect(grupo.textContent).toContain('No');
+    expect(grupo.querySelectorAll('mat-radio-button')).toHaveLength(2);
+    expect(fixture.nativeElement.querySelector('mat-select[name="remuneracion"]')).toBeNull();
+    const radio = await TestbedHarnessEnvironment.loader(fixture).getHarness(MatRadioGroupHarness);
+    await radio.checkRadioButton({ label: 'Sí' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(componente.respuesta.remuneracion).toBe('Sí');
+    await radio.checkRadioButton({ label: 'No' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(componente.respuesta.remuneracion).toBe('No');
+    http.verify();
+  });
+
+  it('selecciona de una a cinco estrellas, permite cambiar la nota y recupera una respuesta guardada', async () => {
+    const { fixture, http, componente } = await crearComponente();
+    componente.seleccionar(7);
+    fixture.detectChanges();
+    const estrellas = () => fixture.nativeElement.querySelectorAll('input[name="satisfaccion_practica"]') as NodeListOf<HTMLInputElement>;
+    for (const valor of [1, 2, 3, 4, 5, 2]) {
+      estrellas()[valor - 1].click();
+      fixture.detectChanges();
+      const grupo = fixture.nativeElement.querySelector('.estrellas');
+      expect(componente.respuesta.satisfaccion_practica).toBe(valor);
+      expect(grupo.querySelectorAll('.estrella--activa')).toHaveLength(valor);
+      expect(grupo.textContent.trim()).toBe('★'.repeat(valor) + '☆'.repeat(5 - valor));
+    }
+    componente.practicas.set([{ id: 7, tipo: 'Laboral I', centro: 'Centro UTA', estado: 'en_curso', percepcion: { satisfaccion_practica: 4, ambiente_laboral: 5 } }]);
+    componente.seleccionar(7);
+    fixture.detectChanges();
+    expect(estrellas()[3].checked).toBe(true);
+    expect(fixture.nativeElement.querySelector('.estrellas').querySelectorAll('.estrella--activa')).toHaveLength(4);
     http.verify();
   });
 
@@ -39,6 +89,10 @@ describe('Percepción del centro', () => {
     };
     expect(componente.valido()).toBe(false); // falta elegir al menos una labor
     componente.cambiarMultiple('labores_principales', 'Branding', true);
+    expect(componente.valido()).toBe(true);
+    componente.respuesta.ambiente_laboral = null;
+    expect(componente.valido()).toBe(false);
+    componente.cambiarRespuesta('ambiente_laboral', 4);
     expect(componente.valido()).toBe(true);
     componente.cambiarRespuesta('actividades_ajenas', 'Sí');
     expect(componente.valido()).toBe(false); // aparece y se exige la explicación
