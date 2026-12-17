@@ -90,8 +90,26 @@ class PresentacionSeeder extends Seeder
             ['solicitado_por' => $coordinadora->id, 'solicitado_en' => now()->subDays(2)]
         );
 
-        $this->command?->info('Demo de presentación lista.');
-        $this->command?->line('Cuentas (clave: password): secretaria@uta.cl | coordinadora@uta.cl | jefe@uta.cl | estudiante@alumnos.uta.cl | supervisor sparedes@nortevisual.cl');
-        $this->command?->line('Estudiantes demo extra (clave: DemoHU2026!): valentina.soto.riquelme@alumnos.uta.cl (ficha HU-17) | demo.hu13@alumnos.uta.cl (bitácora HU-13)');
+        $this->command?->info('Demo de presentación lista (clave general: password | demos HU: DemoHU2026!).');
+        $this->command?->line('');
+        $this->command?->line('FLUJO 1 - Solicitud profesional -> revisión -> documentos');
+        $this->command?->line('  1) Estudiante: Martín López  (martin.lopez@alumnos.uta.cl / password) -> corrige y reenvía su solicitud devuelta.');
+        $this->command?->line('     (alternativa) Matías Herrera (estudiante@alumnos.uta.cl / password) -> crea una solicitud nueva.');
+        $this->command?->line('  2) Coordinadora (coordinadora@uta.cl / password) -> "Solicitudes de práctica": revisa/aprueba (2 por revisar, 1 devuelta).');
+        $this->command?->line('  3) Secretaria (secretaria@uta.cl / password) -> "Documentos": genera/descarga/envía documentos.');
+        $this->command?->line('');
+        $this->command?->line('FLUJO 2 - Asignación laboral + centros');
+        $this->command?->line('  1) Coordinadora (coordinadora@uta.cl / password) -> "Asignación de prácticas": asigna a Fernanda Quispe / Javier Mamani (Laboral I, con áreas y cupos).');
+        $this->command?->line('  2) Coordinadora/Secretaria -> "Centros de práctica": revisa centros, cupos y supervisores.');
+        $this->command?->line('');
+        $this->command?->line('FLUJO 3 - Seguimiento de práctica en curso');
+        $this->command?->line('  1) Estudiante: Lucas Pérez (demo.hu13@alumnos.uta.cl / DemoHU2026!) -> "Bitácora": registra jornada.');
+        $this->command?->line('  2) Supervisor: Sergio Paredes (sparedes@nortevisual.cl / password) -> "Asistencia semanal" / "Informe confidencial" (solicitado) / "Alertas".');
+        $this->command?->line('  3) Coordinadora (coordinadora@uta.cl / password) -> "Visitas técnicas" + pauta, "Ficha estudiante" (Valentina Soto, valentina.soto.riquelme@alumnos.uta.cl), "Alertas".');
+        $this->command?->line('');
+        $this->command?->line('FLUJO 4 - Cierre y acreditación');
+        $this->command?->line('  1) Coordinadora (coordinadora@uta.cl / password) -> "Dictamen final".');
+        $this->command?->line('  2) Jefe de Carrera (jefe@uta.cl / password) -> "Visación y actas" (6 dictámenes por visar).');
+        $this->command?->line('  3) Coordinadora/Jefe -> "Estadísticas de acreditación" e "Informe cualitativo" (filtros/exportación).');
     }
 }

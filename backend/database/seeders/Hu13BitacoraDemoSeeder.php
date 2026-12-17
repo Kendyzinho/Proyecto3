@@ -70,7 +70,7 @@ class Hu13BitacoraDemoSeeder extends Seeder
                 ['email' => self::EMAIL],
                 [
                     'rut' => $this->rutDemoDisponible(),
-                    'name' => 'Valentina Soto Riquelme (Demo HU-13)',
+                    'name' => 'Lucas Pérez (Estudiante)',
                     'password' => Hash::make(self::PASSWORD),
                     'rol' => null,
                     'fecha_baja' => null,
@@ -115,7 +115,7 @@ class Hu13BitacoraDemoSeeder extends Seeder
             $supervisor = Supervisor::query()->updateOrCreate(
                 ['centro_id' => $centro->id, 'correo' => 'supervisor.hu13@example.test'],
                 [
-                    'nombre' => 'Paula Contreras (Demo)',
+                    'nombre' => 'Carla Ríos (Supervisor)',
                     'telefono' => '+56 9 5555 0130',
                     'cargo' => 'Diseñadora multimedia',
                     'unidad' => 'Diseño digital',
@@ -214,7 +214,7 @@ class Hu13BitacoraDemoSeeder extends Seeder
                 'validacion' => null,
             ]);
 
-            $this->command?->info('Demo HU-13 lista. Cuenta: '.self::EMAIL.' / '.self::PASSWORD);
+            $this->command?->info('Bitácora lista (HU-13). Estudiante: '.self::EMAIL.' / '.self::PASSWORD);
             $this->command?->line('Práctica en curso: '.$tipo->nombre.' en '.$centro->nombre.'. Horas confirmadas: 22 de '.$tipo->horas_requeridas.'.');
             $this->command?->warn('Los datos y correos de supervisor son ficticios; el dominio example.test no recibe correo real.');
         });
