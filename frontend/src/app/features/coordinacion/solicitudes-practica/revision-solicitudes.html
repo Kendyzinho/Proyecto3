@@ -64,7 +64,6 @@
         <dl class="datos">
           <div class="dato"><dt>Modalidad</dt><dd>{{ solicitud.horario.modalidad }}</dd></div>
           <div class="dato"><dt>Período</dt><dd>{{ solicitud.horario.fechaInicio | date:'dd-MM' }} al {{ solicitud.horario.fechaTermino | date:'dd-MM-yyyy' }}</dd></div>
-          <div class="dato"><dt>Horario propuesto</dt><dd>{{ horario(solicitud) }}</dd></div>
           <div class="dato datos__completo"><dt>Tareas</dt><dd class="tareas">{{ solicitud.tareas }}</dd></div>
         </dl>
         <p class="prerrequisito">

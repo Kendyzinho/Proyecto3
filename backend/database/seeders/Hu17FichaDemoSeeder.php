@@ -30,7 +30,7 @@ use RuntimeException;
  */
 class Hu17FichaDemoSeeder extends Seeder
 {
-    private const EMAIL_ESTUDIANTE = 'demo.hu17@alumnos.uta.cl';
+    private const EMAIL_ESTUDIANTE = 'valentina.soto.riquelme@alumnos.uta.cl';
     private const EMAIL_COORDINADORA = 'demo.hu17.coordinadora@uta.cl';
     private const PASSWORD = 'DemoHU2026!';
     private const RUT_ESTUDIANTE = '22345678';
@@ -50,6 +50,15 @@ class Hu17FichaDemoSeeder extends Seeder
             if (! Schema::hasTable($tabla)) {
                 throw new RuntimeException("Falta la tabla {$tabla}. Ejecuta primero las migraciones y los seeders base.");
             }
+        }
+        foreach ([['habilitaciones', 'horas_presenciales_requeridas'], ['habilitaciones', 'horas_autonomas_requeridas'],
+            ['registros_diarios', 'categoria_horas']] as [$tabla, $columna]) {
+            if (! Schema::hasColumn($tabla, $columna)) {
+                throw new RuntimeException('Falta aplicar la migración de categorías de horas y bitácora. Desde backend ejecuta: php artisan migrate');
+            }
+        }
+        if (! Schema::hasTable('decisiones_registro_diario')) {
+            throw new RuntimeException('Falta la tabla de historial de decisiones de bitácora. Desde backend ejecuta: php artisan migrate');
         }
 
         DB::transaction(function (): void {
@@ -82,13 +91,13 @@ class Hu17FichaDemoSeeder extends Seeder
 
             $coordinadora = User::query()->updateOrCreate(
                 ['email' => self::EMAIL_COORDINADORA],
-                ['name' => 'Coordinadora Demo HU-17', 'password' => Hash::make(self::PASSWORD), 'rol' => 'coordinadora', 'fecha_baja' => null, 'motivo_baja' => null],
+                ['name' => 'Coordinadora', 'password' => Hash::make(self::PASSWORD), 'rol' => 'coordinadora', 'fecha_baja' => null, 'motivo_baja' => null],
             );
             $usuario = User::query()->updateOrCreate(
                 ['email' => self::EMAIL_ESTUDIANTE],
                 [
                     'rut' => $this->rutDemoDisponible(),
-                    'name' => 'Valentina Soto Riquelme (Demo HU-17)',
+                    'name' => 'Valentina Soto (Estudiante)',
                     'password' => Hash::make(self::PASSWORD),
                     'rol' => null,
                     'fecha_baja' => null,
@@ -102,7 +111,7 @@ class Hu17FichaDemoSeeder extends Seeder
             );
 
             $centro = CentroPractica::query()->updateOrCreate(
-                ['rut' => '76.234.567-8'],
+                ['rut' => '76.234.567-6'],
                 [
                     'razon_social' => 'Centro de Innovación Audiovisual de Arica (Demo)',
                     'nombre' => 'Centro de Innovación Audiovisual',
@@ -117,9 +126,9 @@ class Hu17FichaDemoSeeder extends Seeder
             $supervisor = Supervisor::query()->updateOrCreate(
                 ['centro_id' => $centro->id, 'correo' => 'supervisor.hu17@example.test'],
                 [
-                    'nombre' => 'Paula Contreras (Demo)',
+                    'nombre' => 'Paula Contreras (Supervisor)',
                     'telefono' => '+56 9 5555 0170',
-                    'cargo' => 'Diseñadora multimedia',
+                    'cargo' => 'Supervisor de práctica',
                     'unidad' => 'Diseño digital',
                     'fecha_alta' => $hoy->subYears(2)->toDateString(),
                     'fecha_baja' => null,
@@ -195,8 +204,8 @@ class Hu17FichaDemoSeeder extends Seeder
                 }
             }
 
-            $this->command?->info('Datos HU-17 listos: '.self::EMAIL_ESTUDIANTE.' / '.self::PASSWORD);
-            $this->command?->line('Ingresar como Coordinación: '.self::EMAIL_COORDINADORA.' / '.self::PASSWORD);
+            $this->command?->info('Ficha lista (HU-17): '.self::EMAIL_ESTUDIANTE.' / '.self::PASSWORD);
+            $this->command?->line('Coordinación (misma cuenta del sistema): coordinadora@uta.cl / password');
             $this->command?->line('Ficha: estudiante Valentina Soto Riquelme, práctica laboral en curso, 22 de 64 h confirmadas, una visita y dictamen pendiente.');
             $this->command?->warn('Los correos usan example.test; los datos son ficticios y no deben usarse para envíos reales.');
         });

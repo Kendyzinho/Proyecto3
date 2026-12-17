@@ -35,6 +35,7 @@ export interface FilaRevisada {
   nombre: string;
   correo: string;
   anio_ingreso: number | string;
+  genero: string | null;
   practica: string;
   prerrequisito: string | null;
   cumple: boolean | null;
@@ -62,11 +63,23 @@ export interface EstudianteNomina {
   nombre: string;
   correo: string;
   anio_ingreso: number;
+  genero: string | null;
   practica: string;
   prerrequisito: string | null;
   cumple: boolean;
   resultado: Exclude<Resultado, 'error'>;
   origen: 'planilla' | 'manual';
+}
+
+// Un estudiante que ya tiene cuenta, para agregarlo sin volver a escribir sus datos
+export interface EstudianteRegistrado {
+  rut: string;
+  nombre: string;
+  correo: string;
+  anio_ingreso: number;
+  genero: string;
+  area_ids: number[];
+  activo: boolean;
 }
 
 export interface NuevoEstudiante {
@@ -107,6 +120,11 @@ export class NominaApi {
 
   confirmar(archivo: File, periodoId: number): Observable<Resumen & { carga_id: number }> {
     return this.http.post<Resumen & { carga_id: number }>('/api/nomina/confirmar', formulario(archivo, periodoId));
+  }
+
+  // No trae a quienes ya están en la nómina del período
+  buscarEstudiantes(texto: string, periodoId: number): Observable<{ data: EstudianteRegistrado[] }> {
+    return this.http.get<{ data: EstudianteRegistrado[] }>('/api/nomina/estudiantes', { params: { periodo_id: periodoId, buscar: texto } });
   }
 
   agregar(estudiante: NuevoEstudiante): Observable<{ id: number }> {

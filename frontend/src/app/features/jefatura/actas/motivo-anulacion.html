@@ -1,0 +1,16 @@
+<h2 mat-dialog-title>Acta N° {{ acta.id }} anulada</h2>
+
+<mat-dialog-content>
+  <dl class="datos">
+    <dt>Fecha</dt>
+    <dd>{{ acta.anulada_en | date: 'dd-MM-yyyy HH:mm' }}</dd>
+    <dt>Anulada por</dt>
+    <dd>{{ acta.anulada_por }}</dd>
+    <dt>Motivo</dt>
+    <dd class="motivo">{{ acta.motivo_anulacion }}</dd>
+  </dl>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button matButton="filled" type="button" mat-dialog-close>Cerrar</button>
+</mat-dialog-actions>

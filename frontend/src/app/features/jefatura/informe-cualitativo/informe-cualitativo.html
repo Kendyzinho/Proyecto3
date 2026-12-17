@@ -1,0 +1,169 @@
+<p class="migas">
+  <span>Análisis</span><span aria-hidden="true">/</span><span>Informe cualitativo</span>
+</p>
+
+<div class="encabezado-pagina">
+  <h1>Informe cualitativo</h1>
+  <button class="exportar" matButton="filled" type="button" [disabled]="!periodo() || cargando() || total() === 0 || exportando()" (click)="exportar()">
+    <mat-icon>download</mat-icon>
+    {{ exportando() ? 'Exportando…' : 'Exportar a Excel' }}
+  </button>
+</div>
+
+@if (error(); as mensaje) {
+  <div class="aviso aviso--error" role="alert">
+    <span>{{ mensaje }}</span>
+    <button matButton type="button" (click)="cargar()">Reintentar</button>
+  </div>
+}
+
+@if (resumen(); as r) {
+  <div class="resumen">
+    <div class="resumen__card">
+      <span class="resumen__valor">{{ r.total }}</span>
+      <span class="resumen__label">Respuestas</span>
+    </div>
+    <div class="resumen__card">
+      <span class="resumen__valor">{{ r.promedio ?? '—' }}</span>
+      <span class="resumen__label">Promedio nota</span>
+    </div>
+    <div class="resumen__card">
+      <span class="resumen__valor">{{ r.con_nota }}</span>
+      <span class="resumen__label">Con nota (1-5)</span>
+    </div>
+    <div class="resumen__card resumen__card--ancha">
+      <span class="resumen__label">Distribución de notas</span>
+      <div class="distribucion">
+        @for (d of r.distribucion_notas; track d.nota) {
+          <span class="dist-item"><span class="nota" [class]="claseNota(d.nota)">{{ d.nota }}</span> {{ d.total }}</span>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+<section class="tarjeta" aria-labelledby="informe-cualitativo-titulo">
+  <div class="tarjeta__cabecera">
+    <h2 id="informe-cualitativo-titulo">Respuestas y observaciones {{ periodo()?.nombre }}</h2>
+    <span class="conteo">{{ total() }} registros</span>
+  </div>
+
+  <div class="tarjeta__cuerpo filtros">
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>Centro de práctica</mat-label>
+      <mat-select [value]="centroId()" (selectionChange)="cambiarCentro($event.value)">
+        <mat-option [value]="null">Todos</mat-option>
+        @for (c of catalogo()?.centros ?? []; track c.id) {
+          <mat-option [value]="c.id">{{ c.nombre }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>Fuente</mat-label>
+      <mat-select [value]="fuente()" (selectionChange)="cambiarFuente($event.value)">
+        <mat-option [value]="null">Todas</mat-option>
+        @for (f of catalogo()?.fuentes ?? []; track f.valor) {
+          <mat-option [value]="f.valor">{{ f.texto }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>Nota</mat-label>
+      <mat-select [value]="nota()" (selectionChange)="cambiarNota($event.value)">
+        <mat-option [value]="null">Todas</mat-option>
+        @for (n of catalogo()?.notas ?? []; track n) {
+          <mat-option [value]="n">{{ n }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>Ordenar centros</mat-label>
+      <mat-select [value]="ordenCentro()" (selectionChange)="cambiarOrdenCentro($event.value)">
+        <mat-option [value]="null">Por nombre</mat-option>
+        <mat-option [value]="'mejores'">Mejores promedio</mat-option>
+        <mat-option [value]="'peores'">Peores promedio</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  @if (centrosOrdenados().length) {
+    <div class="bloque-centros">
+      <div class="bloque-centros__cabecera">
+        <h3>Promedio por centro</h3>
+        <span class="conteo">{{ centrosOrdenados().length }} centros</span>
+      </div>
+      <div class="tabla-contenedor tabla-contenedor--resumen">
+        <table class="mini-tabla">
+          <thead><tr><th>Centro</th><th>Respuestas</th><th>Promedio</th></tr></thead>
+        <tbody>
+          @for (c of centrosOrdenados(); track c.centro) {
+            <tr><td>{{ c.centro }}</td><td>{{ c.total }}</td><td><span class="nota" [class]="claseNota(c.promedio ? (c.promedio >= 4.5 ? 5 : (c.promedio >= 3.5 ? 4 : (c.promedio >= 2.5 ? 3 : (c.promedio >= 1.5 ? 2 : 1)))) : null)">{{ c.promedio ?? '—' }}</span></td></tr>
+          }
+        </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  @if (cargando()) {
+    <p class="vacio">Cargando comentarios…</p>
+  } @else if (total() === 0) {
+    <p class="vacio">No hay respuestas para los filtros seleccionados.</p>
+  } @else {
+    <div class="tabla-contenedor">
+      <table mat-table class="tabla" [dataSource]="filas" aria-labelledby="informe-cualitativo-titulo">
+        <ng-container matColumnDef="centro">
+          <th mat-header-cell *matHeaderCellDef>Centro / Supervisor</th>
+          <td mat-cell *matCellDef="let fila">
+            <div class="persona__nombre">{{ fila.centro || '—' }}</div>
+            <div class="persona__correo">{{ fila.supervisor || 'Sin supervisor' }}</div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="fuente">
+          <th mat-header-cell *matHeaderCellDef>Fuente</th>
+          <td mat-cell *matCellDef="let fila">{{ fila.fuente }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="estudiante">
+          <th mat-header-cell *matHeaderCellDef>Estudiante / Práctica</th>
+          <td mat-cell *matCellDef="let fila">
+            <div class="persona__nombre">{{ fila.estudiante }}</div>
+            <div class="persona__correo">{{ fila.practica }}</div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="pregunta">
+          <th mat-header-cell *matHeaderCellDef>Pregunta</th>
+          <td mat-cell *matCellDef="let fila">{{ fila.pregunta }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="respuesta">
+          <th mat-header-cell *matHeaderCellDef>Respuesta / observación</th>
+          <td mat-cell *matCellDef="let fila" class="respuesta">{{ fila.respuesta }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="nota">
+          <th mat-header-cell *matHeaderCellDef>Nota</th>
+          <td mat-cell *matCellDef="let fila"><span class="nota" [class]="claseNota(fila.nota)">{{ fila.nota ?? '—' }}</span></td>
+        </ng-container>
+
+        <ng-container matColumnDef="fecha">
+          <th mat-header-cell *matHeaderCellDef>Fecha</th>
+          <td mat-cell *matCellDef="let fila">{{ fila.fecha || '—' }}</td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+        <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+      </table>
+    </div>
+
+    <div class="pie">
+      <mat-paginator [pageSize]="10" [hidePageSize]="true" />
+      <span class="pie__texto">El archivo exportado respeta los filtros aplicados.</span>
+    </div>
+  }
+</section>

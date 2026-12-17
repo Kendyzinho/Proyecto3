@@ -1,0 +1,22 @@
+.datos {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+dt {
+  color: #5b6b80;
+}
+
+dd {
+  margin: 0;
+}
+
+// Respeta los saltos de línea y corta palabras muy largas
+.motivo {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

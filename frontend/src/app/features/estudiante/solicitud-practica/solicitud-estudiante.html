@@ -124,23 +124,10 @@
                    [ngModel]="formulario.horario.fechaTermino" (ngModelChange)="formulario.horario.fechaTermino = fechaIso($event)" />
             <mat-datepicker-toggle matIconSuffix [for]="calendarioTermino" />
             <mat-datepicker #calendarioTermino />
-            @if (mostrarError(!!formulario.horario.fechaTermino && formulario.horario.fechaTermino >= formulario.horario.fechaInicio)) { <mat-hint class="error-campo">Debe ser igual o posterior al inicio.</mat-hint> }
+            @if (mostrarError(!!formulario.horario.fechaTermino)) { <mat-hint class="error-campo">Indica la fecha de término.</mat-hint> }
+            @else if (mostrarError(formulario.horario.fechaTermino >= formulario.horario.fechaInicio)) { <mat-hint class="error-campo">Debe ser igual o posterior al inicio.</mat-hint> }
           </mat-form-field>
         </div>
-
-        <span class="etiqueta-campo">Horario</span>
-        <div class="horario">
-          <div class="filtros-dias">
-            @for (dia of dias; track dia) {
-              <button type="button" class="filtro" [class.filtro--activo]="formulario.horario.dias.includes(dia)" [attr.aria-pressed]="formulario.horario.dias.includes(dia)" (click)="alternarDia(dia)">
-                @if (formulario.horario.dias.includes(dia)) { <mat-icon>check</mat-icon> }{{ dia }}
-              </button>
-            }
-          </div>
-          <mat-form-field class="hora" subscriptSizing="dynamic"><mat-label>Desde</mat-label><input matInput name="horaDesde" type="time" [(ngModel)]="formulario.horario.horaDesde" /></mat-form-field>
-          <mat-form-field class="hora" subscriptSizing="dynamic"><mat-label>Hasta</mat-label><input matInput name="horaHasta" type="time" [(ngModel)]="formulario.horario.horaHasta" /></mat-form-field>
-        </div>
-        @if (mostrarError(formulario.horario.dias.length > 0 && !!formulario.horario.horaDesde && !!formulario.horario.horaHasta && formulario.horario.horaHasta > formulario.horario.horaDesde)) { <p class="error-campo">Selecciona al menos un día y un rango horario válido.</p> }
 
         <mat-form-field class="tareas" subscriptSizing="dynamic">
           <mat-label>Tareas que realizarás</mat-label>

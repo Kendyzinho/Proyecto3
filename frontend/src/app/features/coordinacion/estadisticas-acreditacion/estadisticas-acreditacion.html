@@ -1,0 +1,128 @@
+<p class="migas">Acreditación <span aria-hidden="true">/</span> Indicadores</p>
+<div class="encabezado-pagina">
+  <div><h1>Estadísticas para acreditación</h1><p>Combina filtros para explorar prácticas y resultados de percepción.</p></div>
+  <button matButton="filled" type="button" [disabled]="!datos() || exportando()" (click)="exportar()">
+    <mat-icon>download</mat-icon>{{ exportando() ? 'Exportando…' : 'Exportar datos filtrados' }}
+  </button>
+</div>
+
+@if (opciones(); as o) {
+  <section class="panel-filtros" aria-label="Filtros del dashboard">
+    <h2><mat-icon>tune</mat-icon> Filtros</h2>
+    <div class="rejilla-filtros">
+      <mat-form-field><mat-label>Períodos académicos</mat-label><mat-select multiple [value]="filtros().periodos" (selectionChange)="cambiar('periodos', $event.value)">
+        @for (p of o.periodos; track p.id) { <mat-option [value]="p.id">{{ p.nombre }}</mat-option> }
+      </mat-select></mat-form-field>
+      <mat-form-field><mat-label>Año del período</mat-label><mat-select multiple [value]="filtros().anios" (selectionChange)="cambiar('anios', $event.value)">
+        @for (anio of o.anios; track anio) { <mat-option [value]="anio">{{ anio }}</mat-option> }
+      </mat-select></mat-form-field>
+      <mat-form-field><mat-label>Año de ingreso</mat-label><mat-select multiple [value]="filtros().cohortes" (selectionChange)="cambiar('cohortes', $event.value)">
+        @for (anio of o.cohortes; track anio) { <mat-option [value]="anio">{{ anio }}</mat-option> }
+      </mat-select></mat-form-field>
+      <mat-form-field><mat-label>Género</mat-label><mat-select multiple [value]="filtros().generos" (selectionChange)="cambiar('generos', $event.value)">
+        @for (genero of o.generos; track genero) { <mat-option [value]="genero">{{ genero === 'prefiero_no_contestar' ? 'Prefiero no contestar' : genero === 'no_informado' ? 'No informado' : (genero | titlecase) }}</mat-option> }
+      </mat-select></mat-form-field>
+      <mat-form-field><mat-label>Modalidad</mat-label><mat-select multiple [value]="filtros().modalidades" (selectionChange)="cambiar('modalidades', $event.value)">
+        @for (m of o.modalidades; track m) { <mat-option [value]="m">{{ m === 'a_distancia' ? 'A distancia' : (m | titlecase) }}</mat-option> }
+      </mat-select></mat-form-field>
+      <mat-form-field><mat-label>Centro de práctica</mat-label><mat-select multiple [value]="filtros().centros" (selectionChange)="cambiar('centros', $event.value)">
+        @for (centro of o.centros; track centro.id) { <mat-option [value]="centro.id">{{ centro.nombre }}</mat-option> }
+      </mat-select></mat-form-field>
+      <mat-form-field><mat-label>Dictamen</mat-label><mat-select multiple [value]="filtros().resultados" (selectionChange)="cambiar('resultados', $event.value)">
+        @for (resultado of o.resultados; track resultado) { <mat-option [value]="resultado">{{ resultado | titlecase }}</mat-option> }
+      </mat-select></mat-form-field>
+      <mat-form-field><mat-label>Remuneración</mat-label><mat-select multiple [value]="filtros().remuneraciones" (selectionChange)="cambiar('remuneraciones', $event.value)">
+        <mat-option value="Sí">Sí</mat-option><mat-option value="No">No</mat-option><mat-option value="sin_respuesta">Sin respuesta</mat-option>
+      </mat-select></mat-form-field>
+      <mat-form-field><mat-label>Área de desempeño (encuesta)</mat-label><mat-select multiple [value]="filtros().areas" (selectionChange)="cambiar('areas', $event.value)">
+        @for (area of o.areas; track area) { <mat-option [value]="area">{{ area }}</mat-option> }
+      </mat-select></mat-form-field>
+    </div>
+    <div class="acciones-filtros">
+      <button matButton type="button" (click)="limpiar()">Limpiar filtros</button>
+      <button matButton="filled" type="button" [disabled]="cargando()" (click)="aplicar()"><mat-icon>bar_chart</mat-icon>Aplicar filtros</button>
+    </div>
+  </section>
+}
+
+@if (error(); as mensaje) { <div class="aviso" role="alert">{{ mensaje }}</div> }
+@if (cargando()) { <p class="estado" role="status">Actualizando gráficos…</p> }
+@if (datos(); as d) {
+  <p class="periodo-activo">Período(s) analizado(s): <strong>{{ tituloPeriodos() }}</strong></p>
+  <section class="resumen" aria-label="Indicadores resumidos">
+    <article><span>Prácticas formalizadas</span><strong>{{ d.resumen.practicas_formalizadas }}</strong></article>
+    <article><span>Encuestas enviadas</span><strong>{{ d.resumen.encuestas_enviadas }}</strong><small>Cobertura {{ d.resumen.cobertura_encuesta_porcentaje }}%</small></article>
+    <article><span>Dictámenes finales</span><strong>{{ d.resumen.dictamenes_finales }}</strong><small>{{ d.resumen.dictamenes_pendientes }} pendientes</small></article>
+  </section>
+  <div class="graficos">
+    <section class="tarjeta"><h2>Remuneración informada</h2>
+      <div class="torta-contenedor">
+        <div class="torta" [style.background]="estiloTorta(d.remuneracion.si, d.remuneracion.no, d.remuneracion.sin_respuesta)" role="img" [attr.aria-label]="d.remuneracion.si + ' sí, ' + d.remuneracion.no + ' no y ' + d.remuneracion.sin_respuesta + ' sin respuesta'"><div><strong>{{ d.remuneracion.respuestas_validas }}</strong><span>respuestas</span></div></div>
+        <div class="leyenda-torta" role="group" aria-label="Filtrar por remuneración">
+          <button type="button" [class.segmento-activo]="graficoActivo('remuneraciones', 'Sí')" [attr.aria-pressed]="graficoActivo('remuneraciones', 'Sí')" (click)="alternarFiltroGrafico('remuneraciones', 'Sí')"><span class="punto punto--si"></span><span>Sí, remunerada</span><strong>{{ d.remuneracion.si }}</strong></button>
+          <button type="button" [class.segmento-activo]="graficoActivo('remuneraciones', 'No')" [attr.aria-pressed]="graficoActivo('remuneraciones', 'No')" (click)="alternarFiltroGrafico('remuneraciones', 'No')"><span class="punto punto--no"></span><span>No remunerada</span><strong>{{ d.remuneracion.no }}</strong></button>
+          <button type="button" [class.segmento-activo]="graficoActivo('remuneraciones', 'sin_respuesta')" [attr.aria-pressed]="graficoActivo('remuneraciones', 'sin_respuesta')" (click)="alternarFiltroGrafico('remuneraciones', 'sin_respuesta')"><span class="punto punto--vacio"></span><span>Sin respuesta</span><strong>{{ d.remuneracion.sin_respuesta }}</strong></button>
+        </div>
+      </div>
+      <p class="valor">{{ d.remuneracion.porcentaje_si }}% con remuneración</p>
+      <small>Origen: encuesta de percepción del centro.</small>
+    </section>
+    <section class="tarjeta"><h2>Distribución por modalidad</h2>
+      @for (item of d.modalidades; track item.clave) { <button type="button" class="fila-grafico fila-grafico--clicable" [class.filtro-grafico-activo]="graficoActivo('modalidades', item.clave!)" [attr.aria-pressed]="graficoActivo('modalidades', item.clave!)" (click)="alternarFiltroGrafico('modalidades', item.clave!)"><div><span>{{ item.nombre }}</span><strong>{{ item.cantidad }} · {{ item.porcentaje }}%</strong></div><div class="barra"><span [style.width]="ancho(item.porcentaje)"></span></div></button> }
+      @if (d.resumen.practicas_formalizadas === 0) { <p>No hay prácticas con los filtros seleccionados.</p> }
+    </section>
+    <section class="tarjeta"><h2>Áreas de desempeño</h2>
+      @for (item of d.areas; track item.nombre) { <button type="button" class="fila-grafico fila-grafico--clicable" [class.filtro-grafico-activo]="graficoActivo('areas', item.nombre)" [attr.aria-pressed]="graficoActivo('areas', item.nombre)" (click)="alternarFiltroGrafico('areas', item.nombre)"><div><span>{{ item.nombre }}</span><strong>{{ item.cantidad }} menciones</strong></div><div class="barra"><span [style.width]="ancho(item.porcentaje)"></span></div></button> }
+      @if (d.areas.length === 0) { <p>No hay áreas en las encuestas filtradas.</p> }
+      <small>Una respuesta puede mencionar varias áreas.</small>
+    </section>
+    <section class="tarjeta tarjeta--ancha"><h2>Respuestas por pregunta de percepción</h2>
+      <div class="selector-pregunta" role="group" aria-label="Seleccionar pregunta de percepción">
+        @for (item of d.satisfaccion; track item.clave) { <button type="button" class="chip-pregunta" [class.chip-pregunta--activa]="preguntaSeleccionada() === item.clave" [attr.aria-pressed]="preguntaSeleccionada() === item.clave" (click)="seleccionarPregunta(item.clave)">{{ item.nombre }}</button> }
+      </div>
+      @if (preguntaActiva(); as pregunta) {
+        <div class="grafico-columnas" role="img" [attr.aria-label]="'Distribución de respuestas para ' + pregunta.nombre">
+          @for (punto of pregunta.distribucion; track punto.valor) {
+            <button type="button" class="columna-dato columna-dato--clicable" [class.filtro-grafico-activo]="filtros().pregunta_grafico === pregunta.clave && filtros().valoraciones.includes(punto.valor)" [attr.aria-pressed]="filtros().pregunta_grafico === pregunta.clave && filtros().valoraciones.includes(punto.valor)" (click)="filtrarValoracion(pregunta.clave, punto.valor)">
+              <strong>{{ punto.cantidad }}</strong>
+              <div class="columna-fondo"><span [style.height]="altoColumna(punto.porcentaje)"></span></div>
+              <span>{{ punto.valor }} de 5</span>
+              <small>{{ punto.porcentaje }}%</small>
+            </button>
+          }
+        </div>
+        <table class="tabla-grafico"><caption>Datos del gráfico · {{ pregunta.nombre }} ({{ pregunta.respuestas }} respuestas)</caption>
+          <thead><tr><th scope="col">Valoración</th><th scope="col">Cantidad</th><th scope="col">Porcentaje</th></tr></thead>
+          <tbody>@for (punto of pregunta.distribucion; track punto.valor) { <tr><td>{{ punto.valor }} de 5 estrellas</td><td>{{ punto.cantidad }}</td><td>{{ punto.porcentaje }}%</td></tr> }</tbody>
+        </table>
+        <p class="promedio">Promedio: <strong>{{ pregunta.promedio === null ? 'Sin respuestas' : pregunta.promedio + ' / 5' }}</strong></p>
+      }
+      <small>La pregunta cambia el gráfico y la tabla. Los demás filtros también se aplican a esta distribución.</small>
+    </section>
+    <section class="tarjeta tarjeta--ancha"><h2>Promedio por centro</h2>
+      @if (centrosPregunta().length) {
+        <div class="centros-grafico">
+          @for (centro of centrosPregunta(); track centro.centro) {
+            <button type="button" class="fila-grafico fila-grafico--clicable" [class.filtro-grafico-activo]="centro.centro_id !== null && graficoActivo('centros', centro.centro_id)" [attr.aria-pressed]="centro.centro_id !== null && graficoActivo('centros', centro.centro_id)" (click)="centro.centro_id !== null && alternarFiltroGrafico('centros', centro.centro_id)"><div><span>{{ centro.centro }}</span><strong>{{ centro.promedio }} / 5 · {{ centro.respuestas }} resp.</strong></div><div class="barra barra--likert"><span [style.width]="anchoLikert(centro.promedio)"></span></div></button>
+          }
+        </div>
+        <table class="tabla-grafico"><caption>{{ preguntaActiva()?.nombre }} por centro</caption>
+          <thead><tr><th scope="col">Centro</th><th scope="col">Promedio</th><th scope="col">Respuestas</th></tr></thead>
+          <tbody>@for (centro of centrosPregunta(); track centro.centro) { <tr><td>{{ centro.centro }}</td><td>{{ centro.promedio }} / 5</td><td>{{ centro.respuestas }}</td></tr> }</tbody>
+        </table>
+      } @else { <p>No hay respuestas de percepción por centro para los filtros seleccionados.</p> }
+      <small>Promedios agregados. No se muestran identidades de estudiantes en esta vista.</small>
+    </section>
+    <section class="tarjeta"><h2>Resultado final</h2><p class="valor valor--alerta">{{ d.reprobacion.porcentaje }}% reprobación</p>
+      <div class="resultado-segmentos" role="group" aria-label="Filtrar por resultado final">
+        @let totalResultados = d.reprobacion.aprobadas + d.reprobacion.reprobadas + d.reprobacion.pendientes;
+        <button class="resultado-segmento resultado-segmento--aprobado" type="button" [style.width.%]="porcentajeCuenta(d.reprobacion.aprobadas, totalResultados)" [class.segmento-activo]="graficoActivo('resultados', 'aprobado')" [attr.aria-pressed]="graficoActivo('resultados', 'aprobado')" [attr.aria-label]="d.reprobacion.aprobadas + ' prácticas aprobadas'" (click)="alternarFiltroGrafico('resultados', 'aprobado')"></button>
+        <button class="resultado-segmento resultado-segmento--reprobado" type="button" [style.width.%]="porcentajeCuenta(d.reprobacion.reprobadas, totalResultados)" [class.segmento-activo]="graficoActivo('resultados', 'reprobado')" [attr.aria-pressed]="graficoActivo('resultados', 'reprobado')" [attr.aria-label]="d.reprobacion.reprobadas + ' prácticas reprobadas'" (click)="alternarFiltroGrafico('resultados', 'reprobado')"></button>
+        <button class="resultado-segmento resultado-segmento--pendiente" type="button" [style.width.%]="porcentajeCuenta(d.reprobacion.pendientes, totalResultados)" [class.segmento-activo]="graficoActivo('resultados', 'pendiente')" [attr.aria-pressed]="graficoActivo('resultados', 'pendiente')" [attr.aria-label]="d.reprobacion.pendientes + ' dictámenes pendientes'" (click)="alternarFiltroGrafico('resultados', 'pendiente')"></button>
+      </div>
+      <div class="resultado-leyenda"><button type="button" (click)="alternarFiltroGrafico('resultados', 'aprobado')"><span class="punto punto--aprobado"></span>Aprobadas {{ d.reprobacion.aprobadas }}</button><button type="button" (click)="alternarFiltroGrafico('resultados', 'reprobado')"><span class="punto punto--reprobado"></span>Reprobadas {{ d.reprobacion.reprobadas }}</button><button type="button" (click)="alternarFiltroGrafico('resultados', 'pendiente')"><span class="punto punto--pendiente"></span>Pendientes {{ d.reprobacion.pendientes }}</button></div>
+      <p>{{ d.reprobacion.reprobadas }} reprobadas de {{ d.reprobacion.total }} dictámenes.</p>
+    </section>
+  </div>
+  <p class="nota">Los filtros se combinan. Las métricas académicas provienen de prácticas y dictámenes; remuneración, áreas y satisfacción provienen de encuestas enviadas. La extracción descarga una fila por práctica con las respuestas categóricas y escalas que sustentan las gráficas, sin RUT, correo ni nombre.</p>
+}

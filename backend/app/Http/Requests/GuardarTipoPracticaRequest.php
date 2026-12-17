@@ -16,9 +16,25 @@ class GuardarTipoPracticaRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $presenciales = $this->input('horas_presenciales_requeridas');
+        $autonomas = $this->input('horas_autonomas_requeridas');
+
+        // Compatibilidad con clientes/seeders anteriores que solo envían el total.
+        if ($presenciales === null && $autonomas === null && $this->input('horas_requeridas') !== null) {
+            $presenciales = $this->input('horas_requeridas');
+            $autonomas = 0;
+        }
+
+        $total = is_numeric($presenciales) && is_numeric($autonomas)
+            ? (int) $presenciales + (int) $autonomas
+            : $this->input('horas_requeridas');
+
         $this->merge([
             'nombre' => Str::squish((string) $this->input('nombre')),
             'prerrequisito' => $this->filled('prerrequisito') ? Str::squish((string) $this->input('prerrequisito')) : null,
+            'horas_presenciales_requeridas' => $presenciales,
+            'horas_autonomas_requeridas' => $autonomas,
+            'horas_requeridas' => $total,
         ]);
     }
 
@@ -39,6 +55,8 @@ class GuardarTipoPracticaRequest extends FormRequest
                     ->ignore($tipo?->id),
             ],
             'categoria' => ['required', Rule::in(['laboral', 'profesional'])],
+            'horas_presenciales_requeridas' => ['required', 'integer', 'between:0,1000'],
+            'horas_autonomas_requeridas' => ['required', 'integer', 'between:0,1000'],
             'horas_requeridas' => ['required', 'integer', 'between:1,1000'],
             'prerrequisito' => ['nullable', 'string', 'max:255'],
         ];
@@ -51,9 +69,15 @@ class GuardarTipoPracticaRequest extends FormRequest
             'nombre.unique' => 'La malla ya tiene una práctica con ese nombre.',
             'categoria.required' => 'Elige la categoría.',
             'categoria.in' => 'La categoría no es válida.',
-            'horas_requeridas.required' => 'Ingresa las horas requeridas.',
-            'horas_requeridas.integer' => 'Las horas deben ser un número entero.',
-            'horas_requeridas.between' => 'Las horas deben estar entre 1 y 1000.',
+            'horas_presenciales_requeridas.required' => 'Ingresa las horas presenciales requeridas.',
+            'horas_presenciales_requeridas.integer' => 'Las horas presenciales deben ser un número entero.',
+            'horas_presenciales_requeridas.between' => 'Las horas presenciales deben estar entre 0 y 1000.',
+            'horas_autonomas_requeridas.required' => 'Ingresa las horas autónomas requeridas.',
+            'horas_autonomas_requeridas.integer' => 'Las horas autónomas deben ser un número entero.',
+            'horas_autonomas_requeridas.between' => 'Las horas autónomas deben estar entre 0 y 1000.',
+            'horas_requeridas.required' => 'El total de horas debe ser mayor que cero.',
+            'horas_requeridas.integer' => 'El total de horas no es válido.',
+            'horas_requeridas.between' => 'El total de horas debe estar entre 1 y 1000.',
         ];
     }
 }

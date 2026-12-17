@@ -49,7 +49,7 @@ class SolicitudPracticaController extends Controller
         }
 
         $practica = Practica::query()->where('habilitacion_id', $habilitacion->id)
-            ->with(['supervisor.centro', 'habilitacion.estudiante.user', 'historiales', 'horarios'])
+            ->with(['supervisor.centro', 'habilitacion.estudiante.user', 'historiales'])
             ->orderByDesc('id')->get()
             ->first(fn (Practica $item) => $this->estadoActual($item) !== 'cancelada');
 
@@ -77,7 +77,7 @@ class SolicitudPracticaController extends Controller
     {
         $this->requireCoordinator($request);
         $solicitudes = Practica::query()->where('origen', 'solicitud')
-            ->with(['supervisor.centro', 'habilitacion.estudiante.user', 'habilitacion.periodo', 'historiales', 'horarios'])
+            ->with(['supervisor.centro', 'habilitacion.estudiante.user', 'habilitacion.periodo', 'historiales'])
             ->orderByDesc('updated_at')->get()
             ->filter(fn (Practica $practica) => in_array($this->estadoActual($practica), ['por_revisar', 'devuelta', 'confirmada'], true))
             ->map(fn (Practica $practica) => $this->serializar($practica))->values();
@@ -150,10 +150,6 @@ class SolicitudPracticaController extends Controller
                 $practica = Practica::create($atributos);
             }
 
-            if ($supervisor) {
-                $this->guardarHorarios($practica, $datos['horario'], $datos['fecha_inicio']);
-            }
-
             if ($actual && $estadoActual === 'devuelta' && $accion === 'enviar') {
                 $this->darDeBajaPropuestasReemplazadas(
                     $actual,
@@ -179,7 +175,7 @@ class SolicitudPracticaController extends Controller
             DB::table('solicitud_practica_borradores')->where('habilitacion_id', $habilitacion->id)->delete();
 
             return [
-                'practica' => $practica->fresh(['supervisor.centro', 'habilitacion.estudiante.user', 'habilitacion.periodo', 'historiales', 'horarios']),
+                'practica' => $practica->fresh(['supervisor.centro', 'habilitacion.estudiante.user', 'habilitacion.periodo', 'historiales']),
                 'creada' => !$actual,
             ];
         });
@@ -225,7 +221,7 @@ class SolicitudPracticaController extends Controller
                 'motivo' => $motivo,
             ]);
 
-            return $locked->fresh(['supervisor.centro', 'habilitacion.estudiante.user', 'habilitacion.periodo', 'historiales', 'horarios']);
+            return $locked->fresh(['supervisor.centro', 'habilitacion.estudiante.user', 'habilitacion.periodo', 'historiales']);
         });
 
         $this->notificarEstudiante($actualizado, $datos['decision'], $datos['motivo'] ?? null);
@@ -253,10 +249,6 @@ class SolicitudPracticaController extends Controller
             'datos.horario.modalidad' => ['nullable', Rule::in(['', 'Presencial', 'A distancia', 'Mixta'])],
             'datos.horario.fechaInicio' => ['nullable', 'date'],
             'datos.horario.fechaTermino' => ['nullable', 'date'],
-            'datos.horario.dias' => ['nullable', 'array', 'max:7'],
-            'datos.horario.dias.*' => ['string', Rule::in(['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'])],
-            'datos.horario.horaDesde' => ['nullable', 'date_format:H:i'],
-            'datos.horario.horaHasta' => ['nullable', 'date_format:H:i'],
         ]);
 
         $estudiante = DB::table('estudiantes')->where('user_id', $request->user()->id)->first();
@@ -314,10 +306,6 @@ class SolicitudPracticaController extends Controller
             'fecha_inicio' => ['required', 'date', 'after_or_equal:today'],
             'fecha_termino' => ['required', 'date', 'after_or_equal:fecha_inicio'],
             'tareas' => ['required', 'string', 'max:10000'],
-            'horario.dias' => ['required', 'array', 'min:1'],
-            'horario.dias.*' => ['required', 'distinct', Rule::in(['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'])],
-            'horario.hora_desde' => ['required', 'date_format:H:i'],
-            'horario.hora_hasta' => ['required', 'date_format:H:i', 'after:horario.hora_desde'],
         ], [
             'fecha_inicio.after_or_equal' => 'La fecha de inicio no puede ser anterior a hoy.',
             'fecha_termino.after_or_equal' => 'La fecha de término debe ser igual o posterior al inicio.',
@@ -446,20 +434,6 @@ class SolicitudPracticaController extends Controller
         }
     }
 
-    private function guardarHorarios(Practica $practica, array $horario, string $vigenteDesde): void
-    {
-        $dias = ['Lun' => 1, 'Mar' => 2, 'Mié' => 3, 'Jue' => 4, 'Vie' => 5, 'Sáb' => 6, 'Dom' => 7];
-        $practica->horarios()->delete();
-        foreach (array_unique($horario['dias']) as $dia) {
-            $practica->horarios()->create([
-                'dia_semana' => $dias[$dia],
-                'hora_inicio' => $horario['hora_desde'],
-                'hora_fin' => $horario['hora_hasta'],
-                'vigente_desde' => $vigenteDesde,
-            ]);
-        }
-    }
-
     private function validarCentroYSupervisorAprobables(Practica $practica): void
     {
         $centro = $practica->supervisor?->centro;
@@ -520,7 +494,7 @@ class SolicitudPracticaController extends Controller
 
     private function serializar(Practica $practica): array
     {
-        $practica->loadMissing(['supervisor.centro.acuerdos', 'habilitacion.estudiante.user', 'habilitacion.periodo', 'historiales', 'horarios']);
+        $practica->loadMissing(['supervisor.centro.acuerdos', 'habilitacion.estudiante.user', 'habilitacion.periodo', 'historiales']);
         $supervisor = $practica->supervisor;
         $centro = $supervisor?->centro;
         $historialActual = $practica->historiales->first();
@@ -529,9 +503,6 @@ class SolicitudPracticaController extends Controller
             'por_revisar' => 'Por revisar', 'devuelta' => 'Devuelta', 'confirmada' => 'Aprobada',
             'en_curso' => 'En curso', 'finalizada' => 'Finalizada', 'cancelada' => 'Cancelada', default => 'Borrador',
         };
-        $horario = $practica->horarioVigente();
-        $diaLabels = [1 => 'Lun', 2 => 'Mar', 3 => 'Mié', 4 => 'Jue', 5 => 'Vie', 6 => 'Sáb', 7 => 'Dom'];
-        $firstSchedule = $horario->first();
 
         return [
             'id' => $practica->id,
@@ -556,9 +527,6 @@ class SolicitudPracticaController extends Controller
                 'modalidad' => match ($practica->modalidad) { 'presencial' => 'Presencial', 'a_distancia' => 'A distancia', 'mixta' => 'Mixta', default => '' },
                 'fechaInicio' => $practica->fecha_inicio?->toDateString() ?? '',
                 'fechaTermino' => $practica->fecha_fin?->toDateString() ?? '',
-                'dias' => $horario->pluck('dia_semana')->map(fn ($dia) => $diaLabels[$dia] ?? null)->filter()->values()->all(),
-                'horaDesde' => $firstSchedule?->hora_inicio ? substr((string) $firstSchedule->hora_inicio, 0, 5) : '',
-                'horaHasta' => $firstSchedule?->hora_fin ? substr((string) $firstSchedule->hora_fin, 0, 5) : '',
             ],
             'motivoDevolucion' => $estado === 'devuelta' ? $historialActual?->motivo : null,
             'actualizadaEn' => $historialActual?->fecha_hora?->toISOString() ?? $practica->updated_at?->toISOString(),

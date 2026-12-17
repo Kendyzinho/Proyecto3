@@ -128,11 +128,6 @@ export class SolicitudesPracticaService {
       fecha_inicio: formulario.horario.fechaInicio,
       fecha_termino: formulario.horario.fechaTermino,
       tareas: formulario.tareas,
-      horario: {
-        dias: formulario.horario.dias,
-        hora_desde: formulario.horario.horaDesde,
-        hora_hasta: formulario.horario.horaHasta,
-      },
     };
   }
 

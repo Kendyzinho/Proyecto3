@@ -12,6 +12,8 @@ export interface PracticaMalla {
   nombre: string;
   categoria: Categoria;
   horas_requeridas: number;
+  horas_presenciales_requeridas?: number;
+  horas_autonomas_requeridas?: number;
   prerrequisito: string | null;
 }
 
@@ -27,6 +29,8 @@ export interface DatosPractica {
   nombre: string;
   categoria: Categoria;
   horas_requeridas: number;
+  horas_presenciales_requeridas: number;
+  horas_autonomas_requeridas: number;
   prerrequisito: string | null;
 }
 

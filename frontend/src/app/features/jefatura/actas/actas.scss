@@ -1,0 +1,91 @@
+.vacio {
+  margin: 0;
+  padding: 24px;
+  color: #5b6b80;
+}
+
+.tabla-contenedor {
+  overflow-x: auto;
+}
+
+.pendientes {
+  min-width: 860px;
+}
+
+.emitidas {
+  min-width: 860px;
+}
+
+.encabezado-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+// El número del acta y la fecha no se cortan en dos líneas
+.numero,
+.sin-corte {
+  white-space: nowrap;
+}
+
+// En las actas emitidas cada dato va en una sola línea
+.emitidas .mat-mdc-cell,
+.emitidas .detalle {
+  white-space: nowrap;
+}
+
+// Aviso cuando falta la firma para visar
+.aviso-firma {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 24px 16px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #1e3a8a;
+  font-size: 14px;
+
+  span {
+    flex: 1;
+  }
+}
+
+// Enlace que abre el motivo completo de la anulación
+.ver-motivo {
+  margin-left: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #1d4ed8;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.pendientes .mat-mdc-cell,
+.emitidas .mat-mdc-cell {
+  padding-block: 8px;
+}
+
+.seleccion {
+  width: 56px;
+}
+
+.resultado {
+  max-width: 280px;
+}
+
+.detalle {
+  color: #5b6b80;
+  font-size: 12px;
+}
+
+.anular {
+  color: #b91c1c;
+}
+
+.acciones {
+  white-space: nowrap;
+  text-align: right;
+}

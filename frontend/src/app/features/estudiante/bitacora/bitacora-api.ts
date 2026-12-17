@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 
-import { GuardarJornada, InformarInasistencia, PracticaBitacora, RegistroDiario } from './bitacora.model';
+import { GuardarJornada, InformarInasistencia, PracticaBitacora, PracticaBitacoraDetalle, RegistroDiario } from './bitacora.model';
 
 @Injectable({ providedIn: 'root' })
 export class BitacoraApi {
@@ -12,7 +12,7 @@ export class BitacoraApi {
   }
 
   detalle(practicaId: number) {
-    return this.http.get<{ data: PracticaBitacora & { registros: RegistroDiario[] } }>(`/api/estudiante/practicas/${practicaId}/bitacora`);
+    return this.http.get<{ data: PracticaBitacoraDetalle }>(`/api/estudiante/practicas/${practicaId}/bitacora`);
   }
 
   guardar(practicaId: number, fecha: string, datos: GuardarJornada | InformarInasistencia) {

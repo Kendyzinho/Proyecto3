@@ -1,0 +1,50 @@
+<h2 mat-dialog-title>Generar alerta</h2>
+
+<form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+  <mat-dialog-content class="dialogo-campos">
+    <p class="resumen">La alerta llega a Coordinación y Jefatura de Carrera. El estudiante no la ve.</p>
+
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>Estudiante</mat-label>
+      <mat-select formControlName="practica" required>
+        @for (practica of practicas; track practica.id) {
+          <mat-option [value]="practica.id">{{ practica.estudiante }} ({{ practica.tipo_practica }})</mat-option>
+        }
+      </mat-select>
+      @if (form.controls.practica.hasError('required')) {
+        <mat-error>Elige al estudiante.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>Motivo</mat-label>
+      <mat-select formControlName="motivo" required>
+        @for (motivo of motivos; track motivo[0]) {
+          <mat-option [value]="motivo[0]">{{ motivo[1] }}</mat-option>
+        }
+      </mat-select>
+      @if (form.controls.motivo.hasError('required')) {
+        <mat-error>Elige el motivo de la alerta.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>Descripción</mat-label>
+      <textarea matInput formControlName="descripcion" rows="4" maxlength="1000" required></textarea>
+      @if (form.controls.descripcion.hasError('required') || form.controls.descripcion.hasError('pattern')) {
+        <mat-error>Describe lo que pasó.</mat-error>
+      }
+    </mat-form-field>
+
+    @if (error(); as mensaje) {
+      <p class="error-general" role="alert">{{ mensaje }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button matButton type="button" mat-dialog-close [disabled]="enviando()">Cancelar</button>
+    <button matButton="filled" type="submit" [disabled]="enviando()">
+      {{ enviando() ? 'Enviando…' : 'Enviar alerta' }}
+    </button>
+  </mat-dialog-actions>
+</form>

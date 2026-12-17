@@ -8,7 +8,7 @@
     <mat-label>Práctica</mat-label>
     <mat-select (selectionChange)="seleccionar($event.value)">
       @for (practica of practicas(); track practica.id) {
-        <mat-option [value]="practica.id" [disabled]="!['confirmada', 'en_curso', 'finalizada'].includes(practica.estado)">{{ practica.tipo }} · {{ practica.centro || 'Centro pendiente' }} ({{ practica.estado || 'pendiente' }})</mat-option>
+        <mat-option [value]="practica.id" [disabled]="!['confirmada', 'en_curso', 'finalizada'].includes(practica.estado)">{{ practica.tipo }} en {{ practica.centro || 'centro por definir' }} ({{ practica.estado || 'pendiente' }})</mat-option>
       }
     </mat-select>
   </mat-form-field>
@@ -16,28 +16,49 @@
   @else if (!errorCarga() && !practicas().length) { <p>No tienes prácticas asociadas para responder.</p> }
   @if (seleccionada()) {
     <form (ngSubmit)="guardar()">
-      <p>Evalúa cada aspecto de 1 (muy deficiente) a 5 (excelente).</p>
-      <div class="campos">
-        <mat-form-field appearance="outline"><mat-label>Clima laboral</mat-label>
-          <mat-select name="clima" [(ngModel)]="respuesta.clima_laboral" required>
-            @for (valor of escala; track valor) { <mat-option [value]="valor">{{ valor }}</mat-option> }
-          </mat-select><mat-error>Selecciona una valoración.</mat-error>
-        </mat-form-field>
-        <mat-form-field appearance="outline"><mat-label>Pago o viático</mat-label>
-          <mat-select name="pago" [(ngModel)]="respuesta.pago_viatico" required>
-            @for (valor of escala; track valor) { <mat-option [value]="valor">{{ valor }}</mat-option> }
-          </mat-select><mat-error>Selecciona una valoración.</mat-error>
-        </mat-form-field>
-        <mat-form-field appearance="outline"><mat-label>Pertinencia de las tareas</mat-label>
-          <mat-select name="tareas" [(ngModel)]="respuesta.pertinencia_tareas" required>
-            @for (valor of escala; track valor) { <mat-option [value]="valor">{{ valor }}</mat-option> }
-          </mat-select><mat-error>Selecciona una valoración.</mat-error>
-        </mat-form-field>
-      </div>
-      <mat-form-field appearance="outline" class="observaciones"><mat-label>Observaciones (opcional)</mat-label>
-        <textarea matInput name="observaciones" [(ngModel)]="respuesta.observaciones" maxlength="3000" rows="4"></textarea>
-      </mat-form-field>
-      <button mat-flat-button type="submit" [disabled]="!respuesta.clima_laboral || !respuesta.pago_viatico || !respuesta.pertinencia_tareas || guardando()">Guardar percepción</button>
+      <p>Responde las 16 preguntas sobre tu experiencia de práctica.</p>
+      @for (pregunta of preguntas; track pregunta.key) {
+        @if (mostrarCondicional(pregunta.key)) {
+          <fieldset class="pregunta">
+            <legend>{{ numeroPregunta(pregunta.key) }}. {{ pregunta.label }} <span aria-hidden="true">*</span></legend>
+            @if (pregunta.type === 'scale') {
+              <div class="estrellas" role="radiogroup" [attr.aria-label]="pregunta.label">
+                @for (valor of opcionesEscala; track valor) {
+                  <label class="estrella" (mouseenter)="hoverEscala[pregunta.key] = valor" (mouseleave)="hoverEscala[pregunta.key] = 0">
+                    <input type="radio" [name]="pregunta.key" [value]="valor"
+                      [checked]="valorNumero(pregunta.key) === valor"
+                      [attr.aria-label]="valor + ' de 5 estrellas'"
+                      (change)="cambiarRespuesta(pregunta.key, valor)" required>
+                    <span [class.estrella--activa]="valor <= valorMostrado(pregunta.key)" aria-hidden="true">{{ valor <= valorMostrado(pregunta.key) ? '★' : '☆' }}</span>
+                  </label>
+                }
+              </div>
+            }
+            @if (pregunta.type === 'choice') {
+              <mat-radio-group class="opciones-unicas" [name]="pregunta.key" [ngModel]="valorTexto(pregunta.key)"
+                (ngModelChange)="cambiarRespuesta(pregunta.key, $event)" [attr.aria-label]="pregunta.label" required>
+                @for (opcion of pregunta.options; track opcion) {
+                  <mat-radio-button [value]="opcion">{{ opcion }}</mat-radio-button>
+                }
+              </mat-radio-group>
+            }
+            @if (pregunta.type === 'multiple') {
+              <div class="opciones-multiples" [attr.aria-label]="pregunta.label">
+                @for (opcion of pregunta.options; track opcion) {
+                  <mat-checkbox [checked]="estaMarcada(pregunta.key, opcion)" (change)="cambiarMultiple(pregunta.key, opcion, $event.checked)">{{ opcion }}</mat-checkbox>
+                }
+              </div>
+            }
+            @if (pregunta.type === 'text') {
+              <mat-form-field appearance="outline" class="respuesta-abierta">
+                <mat-label>Escribe tu respuesta</mat-label>
+                <textarea matInput [name]="pregunta.key" [ngModel]="valorTexto(pregunta.key)" (ngModelChange)="respuesta[pregunta.key] = $event" maxlength="3000" rows="3" required></textarea>
+              </mat-form-field>
+            }
+          </fieldset>
+        }
+      }
+      <button mat-flat-button type="submit" [disabled]="!valido() || guardando()">{{ guardando() ? 'Guardando…' : 'Guardar percepción' }}</button>
     </form>
   }
   @if (aviso()) { <p role="status">{{ aviso() }}</p> }

@@ -1,0 +1,29 @@
+.vacio {
+  margin: 0;
+  padding: 24px;
+  color: #5b6b80;
+}
+
+.tabla-contenedor {
+  overflow-x: auto;
+}
+
+.enviadas {
+  min-width: 720px;
+}
+
+.enviadas .mat-mdc-cell {
+  padding-block: 8px;
+}
+
+.sin-corte {
+  white-space: nowrap;
+}
+
+// La descripción respeta los saltos de línea que escribió el supervisor(a)
+.detalle {
+  color: #5b6b80;
+  font-size: 12px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

@@ -11,13 +11,13 @@ class UsuarioSeeder extends Seeder
 {
     public function run(): void
     {
-        User::factory()->create(['name' => 'Secretaria de prueba', 'email' => 'secretaria@uta.cl', 'rol' => 'secretaria']);
-        User::factory()->create(['name' => 'Coordinadora de prueba', 'email' => 'coordinadora@uta.cl', 'rol' => 'coordinadora']);
-        User::factory()->create(['name' => 'Jefe de Carrera de prueba', 'email' => 'jefe@uta.cl', 'rol' => 'jefe']);
+        User::factory()->create(['name' => 'Secretaria', 'email' => 'secretaria@uta.cl', 'rol' => 'secretaria']);
+        User::factory()->create(['name' => 'Coordinadora', 'email' => 'coordinadora@uta.cl', 'rol' => 'coordinadora']);
+        User::factory()->create(['name' => 'Jefe de Carrera', 'email' => 'jefe@uta.cl', 'rol' => 'jefe']);
 
         $estudiante = User::factory()->create([
             'rut' => '20.456.789-1',
-            'name' => 'Matías Herrera Lillo',
+            'name' => 'Matías Herrera (Estudiante)',
             'email' => 'estudiante@alumnos.uta.cl',
             'rol' => null,
         ]);
@@ -36,6 +36,8 @@ class UsuarioSeeder extends Seeder
             'periodo_id' => $periodo->id,
             'cumple_prerrequisito' => true,
             'horas_requeridas' => $profesional->horas_requeridas,
+            'horas_presenciales_requeridas' => $profesional->horas_presenciales_requeridas,
+            'horas_autonomas_requeridas' => $profesional->horas_autonomas_requeridas,
             'created_at' => $ahora,
             'updated_at' => $ahora,
         ]);

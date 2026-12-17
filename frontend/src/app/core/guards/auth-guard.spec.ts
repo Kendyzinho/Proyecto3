@@ -20,7 +20,7 @@ describe('authGuard', () => {
       providers: [
         provideHttpClient(), provideHttpClientTesting(), provideRouter(routes, withComponentInputBinding()),
         // La campana de alertas (HU-14) no es parte de estas pruebas: no pide nada al backend
-        { provide: NotificacionesAlertas, useValue: { actualizar: () => {}, mostrar: () => {}, recientes: signal([]), abiertas: signal(0) } },
+        { provide: NotificacionesAlertas, useValue: { actualizar: () => {}, lineas: signal([]), total: signal(0) } },
       ],
     });
   });
@@ -33,6 +33,17 @@ describe('authGuard', () => {
   it('sin sesión manda al login', () => {
     const resultado = ejecutar({ data: { rol: 'coordinadora' } }) as UrlTree;
     expect(TestBed.inject(Router).serializeUrl(resultado)).toBe('/auth');
+  });
+
+  it('sin sesión guarda la página pedida para volver a ella después del login', async () => {
+    const harness = await RouterTestingHarness.create('/supervisor/informes/2');
+    expect(TestBed.inject(Router).url).toBe('/auth?volver=%2Fsupervisor%2Finformes%2F2');
+    expect(harness.routeNativeElement?.textContent).toContain('Iniciar sesión');
+  });
+
+  it('sin sesión no agrega ?volver= al pedir el inicio de un rol', async () => {
+    await RouterTestingHarness.create('/coordinacion');
+    expect(TestBed.inject(Router).url).toBe('/auth');
   });
 
   it('con otro rol manda al inicio de su propio rol', () => {

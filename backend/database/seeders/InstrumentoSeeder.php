@@ -17,12 +17,12 @@ class InstrumentoSeeder extends Seeder
 
     // Sin formato oficial: criterios acordados para el Release 2 (confirmar con la Coordinadora)
     private const PAUTA = [
-        'condiciones' => 'El centro entrega las condiciones de trabajo y seguridad acordadas',
-        'pertinencia' => 'Las tareas son pertinentes al tipo de práctica',
-        'acompanamiento' => 'El supervisor(a) orienta y supervisa al estudiante',
-        'bitacora_asistencia' => 'La bitácora y la asistencia están al día',
-        'desempeno' => 'Desempeño observado del estudiante',
-        'relacion_equipo' => 'Relación del estudiante con el equipo del centro',
+        'condiciones' => ['El centro entrega las condiciones de trabajo y seguridad acordadas', 'fortaleza'],
+        'pertinencia' => ['Las tareas son pertinentes al tipo de práctica', 'fortaleza'],
+        'acompanamiento' => ['El supervisor(a) orienta y supervisa al estudiante', 'fortaleza'],
+        'bitacora_asistencia' => ['La bitácora y la asistencia están al día', 'debilidad'],
+        'desempeno' => ['Desempeño observado del estudiante', 'fortaleza'],
+        'relacion_equipo' => ['Relación del estudiante con el equipo del centro', 'fortaleza'],
     ];
 
     // Formulario oficial del informe confidencial (Google Forms 2026), iguales en todas las prácticas
@@ -82,10 +82,10 @@ class InstrumentoSeeder extends Seeder
     {
         $plantilla = $this->plantilla('pauta', null);
         $orden = 0;
-        foreach (self::PAUTA as $clave => $enunciado) {
-            $this->item($plantilla, $clave, $enunciado, 'escala', true, 'pauta', ++$orden, conNoAplica: false);
+        foreach (self::PAUTA as $clave => [$enunciado, $tipoApreciacion]) {
+            $this->item($plantilla, $clave, $enunciado, 'escala', true, 'pauta', ++$orden, conNoAplica: false, tipoApreciacion: $tipoApreciacion);
         }
-        $this->item($plantilla, 'comentarios', 'Comentarios de la visita', 'texto', true, 'pauta', ++$orden);
+        $this->item($plantilla, 'comentarios', 'Comentarios de la visita', 'texto', true, 'pauta', ++$orden, tipoApreciacion: 'observacion');
     }
 
     private function informe(TipoPractica $tipo): void
@@ -94,12 +94,12 @@ class InstrumentoSeeder extends Seeder
         $orden = 0;
         foreach (self::TRANSVERSALES as $i => $enunciado) {
             $texto = str_replace(':horas', (string) $tipo->horas_requeridas, $enunciado);
-            $this->item($plantilla, sprintf('t%02d', $i + 1), $texto, 'escala', true, 'transversal', ++$orden, conNoAplica: true);
+            $this->item($plantilla, sprintf('t%02d', $i + 1), $texto, 'escala', true, 'transversal', ++$orden, conNoAplica: true, tipoApreciacion: 'fortaleza');
         }
         foreach (self::DISCIPLINARES[$tipo->categoria] ?? [] as $i => $enunciado) {
-            $this->item($plantilla, sprintf('d%02d', $i + 1), $enunciado, 'escala', true, 'disciplinar', ++$orden, conNoAplica: true);
+            $this->item($plantilla, sprintf('d%02d', $i + 1), $enunciado, 'escala', true, 'disciplinar', ++$orden, conNoAplica: true, tipoApreciacion: 'fortaleza');
         }
-        $this->item($plantilla, 'comentario', 'Comentario sobre el desempeño del estudiante', 'texto', false, 'cierre', ++$orden);
+        $this->item($plantilla, 'comentario', 'Comentario sobre el desempeño del estudiante', 'texto', false, 'cierre', ++$orden, tipoApreciacion: 'observacion');
     }
 
     private function plantilla(string $instrumento, ?int $tipoPracticaId): PlantillaInstrumento
@@ -109,10 +109,10 @@ class InstrumentoSeeder extends Seeder
         ]);
     }
 
-    private function item(PlantillaInstrumento $plantilla, string $clave, string $enunciado, string $tipo, bool $obligatorio, string $seccion, int $orden, bool $conNoAplica = false): void
+    private function item(PlantillaInstrumento $plantilla, string $clave, string $enunciado, string $tipo, bool $obligatorio, string $seccion, int $orden, bool $conNoAplica = false, ?string $tipoApreciacion = null): void
     {
         $item = Item::updateOrCreate(['plantilla_id' => $plantilla->id, 'clave' => $clave], [
-            'enunciado' => $enunciado, 'tipo_respuesta' => $tipo, 'obligatorio' => $obligatorio, 'seccion' => $seccion, 'orden' => $orden,
+            'enunciado' => $enunciado, 'tipo_respuesta' => $tipo, 'obligatorio' => $obligatorio, 'seccion' => $seccion, 'tipo_apreciacion' => $tipoApreciacion, 'orden' => $orden,
         ]);
         if ($tipo !== 'escala') {
             return;

@@ -51,7 +51,10 @@
 
         <ng-container matColumnDef="horas">
           <th mat-header-cell *matHeaderCellDef>Horas</th>
-          <td mat-cell *matCellDef="let practica">{{ practica.horas_requeridas }} h</td>
+          <td mat-cell *matCellDef="let practica">
+            {{ practica.horas_requeridas }} h total
+            <small>Presenciales: {{ practica.horas_presenciales_requeridas ?? practica.horas_requeridas }} h · Autónomas: {{ practica.horas_autonomas_requeridas ?? 0 }} h</small>
+          </td>
         </ng-container>
 
         <ng-container matColumnDef="prerrequisito">

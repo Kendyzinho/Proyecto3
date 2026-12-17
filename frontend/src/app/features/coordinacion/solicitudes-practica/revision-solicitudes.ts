@@ -16,8 +16,6 @@ import { PracticasApi } from '../practicas-api';
 
 type EstadoBandeja = Extract<EstadoSolicitud, 'Por revisar' | 'Devuelta' | 'Aprobada'>;
 
-const DIAS_LABORALES = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'];
-
 // HU-09: revisión de solicitudes. "Nueva práctica" abre el registro excepcional de la HU-11
 @Component({
   selector: 'app-revision-solicitudes',
@@ -118,12 +116,6 @@ export class RevisionSolicitudes {
     const { supervisorCargo: cargo, supervisorUnidad: unidad } = solicitud;
     if (cargo && unidad) return `${cargo}, unidad de ${unidad}`;
     return cargo || unidad || 'Sin informar';
-  }
-
-  protected horario(solicitud: SolicitudPractica): string {
-    const { dias, horaDesde, horaHasta } = solicitud.horario;
-    const deLunesAViernes = dias.length === 5 && DIAS_LABORALES.every((dia) => dias.includes(dia));
-    return `${deLunesAViernes ? 'Lunes a viernes' : dias.join(', ')}, ${horaDesde} a ${horaHasta}`;
   }
 
   protected aprobar(): void {

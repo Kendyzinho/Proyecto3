@@ -7,6 +7,9 @@
 .progreso h2 { margin: 0 0 6px; font-size: 18px; }
 .progreso p { margin: 0; color: #52627a; }
 .progreso__porcentaje { color: #355085; font-size: 24px; font-weight: 700; }
+.progreso__categorias { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 14px; }
+.progreso__categorias > div { display: grid; gap: 8px; }
+.decision-historica { color: #5b6b80 !important; font-size: 12px; }
 .nota { margin-top: 12px !important; font-size: 13px; }
 .tarjeta__cuerpo { padding: 20px 24px; }
 .modos, .acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
@@ -30,6 +33,7 @@
 .aviso--info { background: #eff6ff; color: #355085; }
 @media (max-width: 760px) {
   .campos { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .progreso__categorias { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .ayuda-campo { margin: -4px 0 18px; }
   .tarjeta__cuerpo, .progreso { padding: 16px; }
   .tabla-bitacora th, .tabla-bitacora td { padding: 12px; }

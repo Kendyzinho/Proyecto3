@@ -31,8 +31,8 @@ export default [
         title: 'Centros de práctica',
         loadComponent: () => import('../coordinacion/centros-practica/centros-practica').then((m) => m.CentrosPractica),
       },
-      { path: 'alertas', title: 'Alertas', loadComponent: () => import('../coordinacion/alertas/alertas').then((m) => m.Alertas) },
       { path: 'visitas', title: 'Visitas técnicas', loadComponent: () => import('../coordinacion/visitas/visitas').then((m) => m.Visitas) },
+      { path: 'estadisticas-acreditacion', title: 'Estadísticas de acreditación', loadComponent: () => import('../coordinacion/estadisticas-acreditacion/estadisticas-acreditacion').then((m) => m.EstadisticasAcreditacionComponent) },
       {
         path: 'visitas/:id/pauta',
         title: 'Pauta de la visita',
@@ -47,7 +47,9 @@ export default [
       { path: 'usuarios', title: 'Usuarios', loadComponent: () => import('../secretaria/usuarios/usuarios').then((m) => m.Usuarios) },
       { path: 'nomina', title: 'Nómina de estudiantes', loadComponent: () => import('../secretaria/nomina/nomina').then((m) => m.Nomina) },
       { path: 'documentos', title: 'Documentos', loadComponent: () => import('../secretaria/documentos/documentos').then((m) => m.Documentos) },
+      { path: 'actas', title: 'Visación y actas', loadComponent: () => import('./actas/actas').then((m) => m.Actas) },
       { path: 'mallas', title: 'Mallas y prácticas', loadComponent: () => import('./mallas/mallas').then((m) => m.Mallas) },
+      { path: 'informe-cualitativo', title: 'Informe cualitativo', loadComponent: () => import('./informe-cualitativo/informe-cualitativo').then((m) => m.InformeCualitativo) },
     ],
   },
 ] satisfies Routes;

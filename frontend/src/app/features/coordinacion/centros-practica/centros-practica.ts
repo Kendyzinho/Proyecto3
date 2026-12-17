@@ -13,6 +13,7 @@ import { map } from 'rxjs';
 
 import { AcuerdoCentro } from '../../secretaria/documentos/acuerdo-centro';
 import { FichaEstudiante as DialogoFichaEstudiante } from '../ficha-estudiante/ficha-estudiante';
+import { AsignarSupervisor, ResultadoAsignarSupervisor } from './asignar-supervisor';
 
 import {
   CentroPractica,
@@ -71,6 +72,7 @@ export class CentrosPractica {
   protected readonly pagina = signal(0);
 
   protected readonly errorApi = signal('');
+  protected readonly cargandoFicha = signal(false);
   protected readonly guardando = signal(false);
   protected readonly areasCatalogo = signal<string[]>([]);
   protected readonly periodosCatalogo = signal<{ id: number; anio: number; semestre: number }[]>([]);
@@ -78,6 +80,7 @@ export class CentrosPractica {
   protected readonly busqueda = signal('');
   protected readonly filtro = signal<FiltroCentro>('Todos');
   protected readonly areaSeleccionada = signal('Todas');
+  protected readonly filtroCalificacion = signal('todas');
   protected readonly centroSeleccionadoId = signal<number | null>(null);
   protected readonly centroEditandoId = signal<number | null>(null);
   protected readonly areasSeleccionadas = signal<string[]>([]);
@@ -86,11 +89,6 @@ export class CentrosPractica {
   protected readonly estudianteSeleccionado = signal<EstudianteCentro | null>(null);
   protected readonly motivoBaja = signal('');
   protected readonly errorBaja = signal('');
-  protected readonly mostrarFormularioSupervisor = signal(false);
-  protected readonly guardandoSupervisor = signal(false);
-  protected readonly intentoGuardarSupervisor = signal(false);
-  protected readonly supervisorFichaError = signal('');
-  protected readonly nuevoSupervisorFicha = signal<SupervisorFormulario>(this.supervisorVacio());
   protected readonly cuposFormulario = signal<CupoCentro[]>([]);
   protected readonly supervisoresFormulario = signal<SupervisorFormulario[]>([]);
   protected periodoNuevoCupoId: number | null = null;
@@ -113,7 +111,12 @@ export class CentrosPractica {
         ].some((valor) => valor.toLocaleLowerCase('es').includes(termino));
       const coincideArea =
         this.areaSeleccionada() === 'Todas' || centro.areas.includes(this.areaSeleccionada());
-      return coincideTexto && coincideArea && this.cumpleFiltro(centro);
+      const minimo = Number(this.filtroCalificacion());
+      const promedio = centro.percepcion?.promedio_estrellas;
+      const coincideCalificacion = this.filtroCalificacion() === 'todas'
+        || (this.filtroCalificacion() === 'sin_calificacion' && promedio == null)
+        || (Number.isFinite(minimo) && minimo > 0 && promedio !== null && promedio !== undefined && promedio >= minimo);
+      return coincideTexto && coincideArea && coincideCalificacion && this.cumpleFiltro(centro);
     });
   });
 
@@ -186,6 +189,15 @@ export class CentrosPractica {
 
   protected seleccionarCentro(centro: CentroPractica): void {
     this.centroSeleccionadoId.set(centro.id);
+    this.cargandoFicha.set(true);
+    this.centrosService.detalle(centro.id).subscribe({
+      next: (detalle) => this.reemplazarCentro(detalle),
+      error: (error: unknown) => {
+        this.cargandoFicha.set(false);
+        this.errorApi.set(this.centrosService.mensajeError(error));
+      },
+      complete: () => this.cargandoFicha.set(false),
+    });
   }
 
   protected volverAlCatalogo(): void {
@@ -265,64 +277,18 @@ export class CentrosPractica {
     return centro.estado === 'Activo' && (centro.esInterno || centro.acuerdo === 'Vigente');
   }
 
+  // Asigna una cuenta de supervisor(a) existente (p. ej. creada en Usuarios) o la crea, como la nómina de estudiantes
   protected abrirFormularioSupervisor(): void {
-    this.supervisorFichaError.set('');
-    this.intentoGuardarSupervisor.set(false);
-    this.nuevoSupervisorFicha.set(this.supervisorVacio());
-    this.mostrarFormularioSupervisor.set(true);
-  }
-
-  protected cancelarSupervisorFicha(): void {
-    this.mostrarFormularioSupervisor.set(false);
-    this.supervisorFichaError.set('');
-  }
-
-  protected actualizarSupervisorFicha(campo: keyof SupervisorFormulario, valor: string): void {
-    this.nuevoSupervisorFicha.update((actual) => ({ ...actual, [campo]: valor }));
-    this.supervisorFichaError.set('');
-  }
-
-  protected nombreSupervisorFichaValido(): boolean {
-    return !!this.nuevoSupervisorFicha().nombre.trim();
-  }
-
-  protected correoSupervisorFichaValido(): boolean {
-    const correo = this.nuevoSupervisorFicha().correo.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) return false;
-    return !this.centroSeleccionado()?.supervisores.some((supervisor) => supervisor.correo.toLowerCase() === correo.toLowerCase());
-  }
-
-  protected mostrarErrorSupervisorFicha(valido: boolean): boolean {
-    return this.intentoGuardarSupervisor() && !valido;
-  }
-
-  protected mensajeCorreoSupervisorFicha(): string {
-    const correo = this.nuevoSupervisorFicha().correo.trim();
-    if (!correo) return 'Ingresa el correo del supervisor o supervisora.';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) return 'Ingresa un correo válido.';
-    return 'Ya existe un supervisor con este correo en el centro.';
-  }
-
-  protected guardarSupervisorFicha(): void {
     const centro = this.centroSeleccionado();
-    const supervisor = this.nuevoSupervisorFicha();
     if (!centro) return;
-    this.intentoGuardarSupervisor.set(true);
-    if (!this.nombreSupervisorFichaValido() || !this.correoSupervisorFichaValido()) return;
-
-    this.guardandoSupervisor.set(true);
-    this.supervisorFichaError.set('');
-    this.centrosService.agregarSupervisor(centro.id, supervisor).subscribe({
-      next: (actualizado) => {
-        this.reemplazarCentro(actualizado);
-        this.cancelarSupervisorFicha();
-      },
-      error: (error: unknown) => {
-        this.guardandoSupervisor.set(false);
-        this.supervisorFichaError.set(this.centrosService.mensajeError(error));
-      },
-      complete: () => this.guardandoSupervisor.set(false),
-    });
+    this.dialogo
+      .open(AsignarSupervisor, { data: centro, width: '560px', maxWidth: 'calc(100vw - 24px)', autoFocus: 'first-tabbable' })
+      .afterClosed()
+      .subscribe((resultado: ResultadoAsignarSupervisor | undefined) => {
+        if (!resultado) return;
+        this.reemplazarCentro(resultado.centro);
+        if (resultado.mensaje) this.aviso.open(resultado.mensaje, 'Cerrar', { duration: 8000 });
+      });
   }
 
   protected cambiarEstadoSupervisor(supervisor: SupervisorCentro): void {
@@ -579,6 +545,16 @@ export class CentrosPractica {
     return cupos.map((cupo) => `${cupo.categoria} ${cupo.libres} de ${cupo.total}`).join(', ');
   }
 
+  protected porcentajeEstrella(promedio: number | null, indice: number): string {
+    return `${Math.max(0, Math.min(100, ((promedio ?? 0) - indice) * 100))}%`;
+  }
+
+  protected anchoLikert(promedio: number): string {
+    return `${Math.max(0, Math.min(100, promedio * 20))}%`;
+  }
+
+  protected String(valor: number): string { return String(valor); }
+
   protected textoResultado(estudiante: EstudianteCentro): string {
     return estudiante.resultado ? this.etiquetaResultado(estudiante.resultado) : this.etiquetaEstadoPractica(estudiante.estado);
   }
@@ -778,7 +754,9 @@ export class CentrosPractica {
 
   private reemplazarCentro(actualizado: CentroPractica): void {
     this.centros.update((centros) =>
-      centros.map((centro) => (centro.id === actualizado.id ? actualizado : centro)),
+      centros.map((centro) => (centro.id === actualizado.id
+        ? { ...actualizado, percepcion: actualizado.percepcion ?? centro.percepcion }
+        : centro)),
     );
   }
 }

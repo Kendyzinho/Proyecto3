@@ -1,0 +1,35 @@
+<h2 mat-dialog-title>Mi firma</h2>
+
+<mat-dialog-content class="dialogo-campos">
+  <p class="resumen">
+    Tu firma sale sobre la línea de las actas que emitas desde ahora. Sube una imagen PNG o JPG de hasta 2 MB,
+    con fondo blanco o transparente.
+  </p>
+
+  <div class="vista">
+    @if (falloCarga()) {
+      <p role="alert">No se pudo cargar tu firma.</p>
+      <button matButton type="button" (click)="cargar()">Reintentar</button>
+    } @else if (imagen(); as firma) {
+      <img [src]="firma" alt="Tu firma actual" />
+    } @else {
+      <p>{{ ocupado() ? 'Cargando…' : 'Todavía no subes tu firma. Sin ella no puedes visar.' }}</p>
+    }
+  </div>
+
+  @if (error(); as mensaje) {
+    <p class="error-general" role="alert">{{ mensaje }}</p>
+  }
+</mat-dialog-content>
+
+<input #selector class="oculto" type="file" accept=".png,.jpg,.jpeg" aria-label="Imagen de tu firma" (change)="elegir($event)" />
+
+<mat-dialog-actions align="end">
+  @if (imagen()) {
+    <button matButton type="button" class="quitar" [disabled]="ocupado()" (click)="quitar()">Quitar</button>
+  }
+  <button matButton="outlined" type="button" [disabled]="ocupado() || falloCarga()" (click)="selector.click()">
+    {{ imagen() ? 'Cambiar firma' : 'Subir firma' }}
+  </button>
+  <button matButton="filled" type="button" (click)="cerrar()">Listo</button>
+</mat-dialog-actions>

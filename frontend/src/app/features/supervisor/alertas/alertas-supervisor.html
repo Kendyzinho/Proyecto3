@@ -1,0 +1,59 @@
+<header class="encabezado-pagina">
+  <h1>Alertas</h1>
+  <button matButton="filled" type="button" [disabled]="cargando() || error() || practicas().length === 0" (click)="generar()">
+    <mat-icon>add_alert</mat-icon> Generar alerta
+  </button>
+</header>
+
+<section class="tarjeta" aria-labelledby="enviadas-titulo">
+  <div class="tarjeta__cabecera">
+    <h2 id="enviadas-titulo">Alertas enviadas</h2>
+  </div>
+  @if (cargando()) {
+    <p class="vacio">Cargando alertas…</p>
+  } @else if (error()) {
+    <div class="vacio" role="alert">
+      <p>No se pudieron cargar las alertas.</p>
+      <button matButton type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (practicas().length === 0 && enviadas().length === 0) {
+    <p class="vacio">No tienes estudiantes en práctica a tu cargo.</p>
+  } @else if (enviadas().length === 0) {
+    <p class="vacio">
+      Todavía no envías alertas. Si pasa algo con un estudiante, usa <strong>Generar alerta</strong> para avisar a Coordinación y Jefatura.
+    </p>
+  } @else {
+    <div class="tabla-contenedor">
+      <table mat-table [dataSource]="enviadas()" class="tabla enviadas" aria-labelledby="enviadas-titulo">
+        <ng-container matColumnDef="fecha">
+          <th mat-header-cell *matHeaderCellDef>Fecha</th>
+          <td mat-cell *matCellDef="let alerta" class="sin-corte">{{ alerta.fecha_generada | date: 'dd-MM-yyyy HH:mm' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="estudiante">
+          <th mat-header-cell *matHeaderCellDef>Estudiante</th>
+          <td mat-cell *matCellDef="let alerta" class="sin-corte">{{ alerta.estudiante }}</td>
+        </ng-container>
+        <ng-container matColumnDef="motivo">
+          <th mat-header-cell *matHeaderCellDef>Motivo</th>
+          <td mat-cell *matCellDef="let alerta">
+            {{ motivo(alerta) }}
+            <div class="detalle">{{ alerta.descripcion }}</div>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="estado">
+          <th mat-header-cell *matHeaderCellDef>Estado</th>
+          <td mat-cell *matCellDef="let alerta" class="sin-corte">
+            @if (alerta.fecha_atencion) {
+              <span class="estado estado--exito">Revisada</span>
+              <div class="detalle">{{ alerta.fecha_atencion | date: 'dd-MM-yyyy' }}</div>
+            } @else {
+              <span class="estado estado--advertencia">Por revisar</span>
+            }
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+        <tr mat-row *matRowDef="let alerta; columns: columnas"></tr>
+      </table>
+    </div>
+  }
+</section>

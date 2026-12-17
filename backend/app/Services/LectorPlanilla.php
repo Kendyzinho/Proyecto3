@@ -22,15 +22,16 @@ class LectorPlanilla
         'nombre' => ['nombre', 'nombre completo'],
         'correo' => ['correo', 'correo institucional'],
         'anio_ingreso' => ['ano de ingreso', 'ano ingreso'],
+        'genero' => ['genero', 'género'],
         'practica' => ['practica', 'tipo de practica'],
         'cumple' => ['cumple prerrequisito', 'prerrequisito'],
         'areas' => ['areas', 'area', 'areas de interes'],
     ];
 
     // Una planilla anterior sin estas columnas se sigue aceptando
-    public const COLUMNAS_OPCIONALES = ['areas'];
+    public const COLUMNAS_OPCIONALES = ['areas', 'genero'];
 
-    public const ENCABEZADOS = ['RUT', 'Nombre', 'Correo', 'Año de ingreso', 'Práctica', 'Cumple prerrequisito', 'Áreas'];
+    public const ENCABEZADOS = ['RUT', 'Nombre', 'Correo', 'Año de ingreso', 'Género (opcional)', 'Práctica', 'Cumple prerrequisito', 'Áreas'];
 
     public const MAXIMO_FILAS = 1000;
 

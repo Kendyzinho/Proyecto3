@@ -92,7 +92,8 @@ class Practica extends Model
             ->where('respuesta.practica_id', $this->id)
             ->where('plantilla.instrumento', 'encuesta')
             ->whereExists(fn ($q) => $q->selectRaw('1')->from('items')
-                ->whereColumn('items.plantilla_id', 'plantilla.id')->where('items.clave', 'clima_laboral'))
+                ->whereColumn('items.plantilla_id', 'plantilla.id')
+                ->whereIn('items.clave', ['clima_laboral', 'satisfaccion_practica']))
             ->whereNotNull('respuesta.fecha_envio')
             ->exists();
     }

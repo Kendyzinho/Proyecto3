@@ -40,6 +40,7 @@ class InstrumentoService
                 'tipo' => $item->tipo_respuesta,
                 'obligatorio' => $item->obligatorio,
                 'seccion' => $item->seccion,
+                'tipo_apreciacion' => $item->tipo_apreciacion,
                 'opciones' => $item->opciones->map(fn (Opcion $opcion) => [
                     'id' => $opcion->id,
                     'etiqueta' => $opcion->etiqueta,

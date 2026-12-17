@@ -155,18 +155,6 @@ class CalendarioPracticaTest extends TestCase
         $this->assertSame([2], $this->fila($practica)['horario']['dias']);
     }
 
-    public function test_la_bandeja_de_solicitudes_solo_muestra_el_horario_vigente(): void
-    {
-        $practica = Practica::conEstado(['confirmada'])->where('origen', 'solicitud')->firstOrFail();
-        $this->putJson("/api/coordinacion/calendarios/{$practica->id}", $this->datos)->assertOk();
-        $this->travelTo(now()->setDate(2026, 11, 25));
-        $this->putJson("/api/coordinacion/calendarios/{$practica->id}", ['dias' => [2]] + $this->datos)->assertOk();
-
-        $fila = collect($this->getJson('/api/solicitudes-practica')->assertOk()->json('data'))->firstWhere('id', $practica->id);
-
-        $this->assertSame(['Mar'], $fila['horario']['dias']);
-    }
-
     public function test_cambiar_las_fechas_deja_vieja_la_carta_ya_generada(): void
     {
         $practica = $this->asignada();

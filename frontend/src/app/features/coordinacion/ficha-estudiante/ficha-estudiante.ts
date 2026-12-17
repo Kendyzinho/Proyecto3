@@ -4,18 +4,21 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 
+import { Auth } from '../../../core/services/auth';
 import { DocumentosApi, TipoDocumento } from '../../secretaria/documentos/documentos-api';
+import { AlertasPractica } from './alertas-practica';
 import { FichaEstudianteApi } from './ficha-estudiante-api';
 import { FichaEstudianteDatos } from './ficha-estudiante.model';
 
 @Component({
   selector: 'app-ficha-estudiante',
-  imports: [DatePipe, MatButtonModule, MatDialogModule, MatProgressBarModule],
+  imports: [AlertasPractica, DatePipe, MatButtonModule, MatDialogModule, MatProgressBarModule],
   templateUrl: './ficha-estudiante.html',
   styleUrl: './ficha-estudiante.scss',
 })
 export class FichaEstudiante {
   private readonly api = inject(FichaEstudianteApi);
+  private readonly auth = inject(Auth);
   private readonly documentosApi = inject(DocumentosApi);
   private readonly ref = inject(MatDialogRef<FichaEstudiante>);
   private readonly practicaId = inject<number>(MAT_DIALOG_DATA);
@@ -23,6 +26,7 @@ export class FichaEstudiante {
   protected readonly cargando = signal(true);
   protected readonly error = signal('');
   protected readonly descargando = signal<TipoDocumento | null>(null);
+  protected readonly soloLectura = this.auth.usuario()?.rol === 'secretaria';
 
   constructor() {
     this.api.consultar(this.practicaId).subscribe({
@@ -47,6 +51,8 @@ export class FichaEstudiante {
       error: () => { this.error.set('No se pudo descargar el documento.'); this.descargando.set(null); },
     });
   }
+
+  protected esPasada(fechaHora: string): boolean { return new Date(fechaHora).getTime() < Date.now(); }
 
   protected cerrar(): void { this.ref.close(); }
 }

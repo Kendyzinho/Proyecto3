@@ -29,26 +29,44 @@
 
     <div class="fila">
       <mat-form-field class="angosto">
-        <mat-label>Horas requeridas</mat-label>
-        <input matInput type="number" min="1" formControlName="horas_requeridas" />
+        <mat-label>Horas presenciales</mat-label>
+        <input matInput type="number" min="0" formControlName="horas_presenciales_requeridas" />
         <span matTextSuffix>h</span>
-        <mat-hint>Ej.: 64, 96, 240 o 320</mat-hint>
-        @if (form.controls.horas_requeridas.hasError('required')) {
-          <mat-error>Ingresa las horas.</mat-error>
-        } @else if (form.controls.horas_requeridas.hasError('min') || form.controls.horas_requeridas.hasError('max')) {
-          <mat-error>Deben estar entre 1 y 1000.</mat-error>
-        } @else if (form.controls.horas_requeridas.getError('servidor'); as mensaje) {
+        <mat-hint>Horas realizadas en el Centro de Práctica.</mat-hint>
+        @if (form.controls.horas_presenciales_requeridas.hasError('required')) {
+          <mat-error>Ingresa las horas presenciales.</mat-error>
+        } @else if (form.controls.horas_presenciales_requeridas.hasError('min') || form.controls.horas_presenciales_requeridas.hasError('max')) {
+          <mat-error>Deben estar entre 0 y 1000.</mat-error>
+        } @else if (form.controls.horas_presenciales_requeridas.hasError('total')) {
+          <mat-error>El total debe estar entre 1 y 1000 horas.</mat-error>
+        } @else if (form.controls.horas_presenciales_requeridas.getError('servidor'); as mensaje) {
           <mat-error>{{ mensaje }}</mat-error>
         }
       </mat-form-field>
-      <mat-form-field class="ancho">
-        <mat-label>Prerrequisito (opcional)</mat-label>
-        <input matInput formControlName="prerrequisito" placeholder="Laboral I aprobada" />
-        @if (form.controls.prerrequisito.getError('servidor'); as mensaje) {
+      <mat-form-field class="angosto">
+        <mat-label>Horas autónomas</mat-label>
+        <input matInput type="number" min="0" formControlName="horas_autonomas_requeridas" />
+        <span matTextSuffix>h</span>
+        <mat-hint>Horas de trabajo autónomo consideradas por la práctica.</mat-hint>
+        @if (form.controls.horas_autonomas_requeridas.hasError('required')) {
+          <mat-error>Ingresa las horas autónomas (puede ser 0).</mat-error>
+        } @else if (form.controls.horas_autonomas_requeridas.hasError('min') || form.controls.horas_autonomas_requeridas.hasError('max')) {
+          <mat-error>Deben estar entre 0 y 1000.</mat-error>
+        } @else if (form.controls.horas_autonomas_requeridas.getError('servidor'); as mensaje) {
           <mat-error>{{ mensaje }}</mat-error>
         }
       </mat-form-field>
     </div>
+
+    <p class="nota">Total requerido: {{ (form.controls.horas_presenciales_requeridas.value || 0) + (form.controls.horas_autonomas_requeridas.value || 0) }} h</p>
+
+    <mat-form-field class="ancho">
+      <mat-label>Prerrequisito (opcional)</mat-label>
+      <input matInput formControlName="prerrequisito" placeholder="Laboral I aprobada" />
+      @if (form.controls.prerrequisito.getError('servidor'); as mensaje) {
+        <mat-error>{{ mensaje }}</mat-error>
+      }
+    </mat-form-field>
 
     @if (practica && !enPreparacion) {
       <p class="nota">Los estudiantes ya habilitados conservan las horas con que se habilitaron; el cambio rige para las próximas habilitaciones.</p>
