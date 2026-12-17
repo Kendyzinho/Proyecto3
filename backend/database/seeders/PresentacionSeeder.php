@@ -104,7 +104,7 @@ class PresentacionSeeder extends Seeder
         $this->command?->line('');
         $this->command?->line('FLUJO 3 - Seguimiento de práctica en curso');
         $this->command?->line('  1) Estudiante: Lucas Pérez (demo.hu13@alumnos.uta.cl / DemoHU2026!) -> "Bitácora": registra jornada.');
-        $this->command?->line('  2) Supervisor: Sergio Paredes (sparedes@nortevisual.cl / password) -> "Asistencia semanal" / "Informe confidencial" (solicitado) / "Alertas".');
+        $this->command?->line('  2) Supervisor: Sergio Paredes (sparedes@example.test / password) -> "Asistencia semanal" / "Informe confidencial" (solicitado) / "Alertas".');
         $this->command?->line('  3) Coordinadora (coordinadora@uta.cl / password) -> "Visitas técnicas" + pauta, "Ficha estudiante" (Valentina Soto, valentina.soto.riquelme@alumnos.uta.cl), "Alertas".');
         $this->command?->line('');
         $this->command?->line('FLUJO 4 - Cierre y acreditación');
