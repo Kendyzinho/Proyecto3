@@ -69,7 +69,7 @@ class Hu13BitacoraDemoSeeder extends Seeder
             $usuario = User::query()->updateOrCreate(
                 ['email' => self::EMAIL],
                 [
-                    'rut' => Rut::normalizar(self::RUT_CUERPO.Rut::digitoVerificador(self::RUT_CUERPO)),
+                    'rut' => $this->rutDemoDisponible(),
                     'name' => 'Valentina Soto Riquelme (Demo HU-13)',
                     'password' => Hash::make(self::PASSWORD),
                     'rol' => null,
@@ -218,6 +218,27 @@ class Hu13BitacoraDemoSeeder extends Seeder
             $this->command?->line('Práctica en curso: '.$tipo->nombre.' en '.$centro->nombre.'. Horas confirmadas: 22 de '.$tipo->horas_requeridas.'.');
             $this->command?->warn('Los datos y correos de supervisor son ficticios; el dominio example.test no recibe correo real.');
         });
+    }
+
+    /** Evita chocar con el RUT de la cuenta demo que creó HU-17 u otro usuario local. */
+    private function rutDemoDisponible(): string
+    {
+        $cuerpo = (int) self::RUT_CUERPO;
+
+        for ($intento = 0; $intento < 1000; $intento++, $cuerpo++) {
+            $digitos = (string) $cuerpo;
+            $rut = Rut::normalizar($digitos.Rut::digitoVerificador($digitos));
+            $ocupadoPorOtroUsuario = User::query()
+                ->where('rut', $rut)
+                ->where('email', '!=', self::EMAIL)
+                ->exists();
+
+            if (! $ocupadoPorOtroUsuario) {
+                return $rut;
+            }
+        }
+
+        throw new RuntimeException('No se encontró un RUT de demostración disponible para HU-13.');
     }
 
     private function registro(Practica $practica, CarbonImmutable $fecha, array $datos): void
