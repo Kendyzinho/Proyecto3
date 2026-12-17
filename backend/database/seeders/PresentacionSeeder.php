@@ -3,12 +3,12 @@
 namespace Database\Seeders;
 
 use App\Models\HistorialPractica;
-use App\Models\InformeConfidencial;
 use App\Models\Periodo;
 use App\Models\Practica;
 use App\Models\RegistroDiario;
 use App\Models\User;
 use App\Models\VisitaTecnica;
+use App\Services\InstrumentoService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 
@@ -31,22 +31,26 @@ class PresentacionSeeder extends Seeder
         $periodo = Periodo::actual() ?? Periodo::where('anio', 2026)->where('semestre', 2)->firstOrFail();
 
         // Práctica confirmada de DemoSeeder (Antonia Vega / supervisor con cuenta) para seguimiento.
+        // DemoSeeder la crea por asignación, por eso no se filtra por origen.
         $practica = Practica::query()
-            ->where('origen', 'solicitud')
             ->whereHas('habilitacion.estudiante.usuario', fn ($q) => $q->where('email', 'antonia.vega@alumnos.uta.cl'))
             ->whereHas('habilitacion', fn ($q) => $q->where('periodo_id', $periodo->id))
             ->first();
 
         if (! $practica) {
+            $this->command?->error('No se encontró la práctica de Antonia Vega: corre antes php artisan migrate:fresh --seed.');
+
             return;
         }
 
         // Llevarla a en_curso para mostrar bitácora/visita/informe en una práctica real del flujo.
-        if ($practica->estadoActual() === 'confirmada') {
+        $estadoActual = $practica->historiales()->orderByDesc('fecha_hora')->orderByDesc('id')->value('estado_nuevo');
+        if ($estadoActual === 'confirmada') {
             HistorialPractica::create([
                 'practica_id' => $practica->id,
                 'user_id' => $coordinadora->id,
-                'fecha_hora' => now()->subDays(10),
+                // Después del 'confirmada' que deja DemoSeeder, para que quede como estado actual.
+                'fecha_hora' => now(),
                 'estado_nuevo' => 'en_curso',
             ]);
         }
@@ -84,11 +88,13 @@ class PresentacionSeeder extends Seeder
         );
         $visita->practicas()->syncWithoutDetaching([$practica->id]);
 
-        // Informe confidencial solicitado al supervisor (tiene cuenta: sparedes@nortevisual.cl / password).
-        InformeConfidencial::query()->firstOrCreate(
-            ['practica_id' => $practica->id],
-            ['solicitado_por' => $coordinadora->id, 'solicitado_en' => now()->subDays(2)]
-        );
+        // Informe confidencial solicitado al supervisor (cuenta sparedes@example.test / password).
+        // Se crea la respuesta en borrador igual que HU-19, pero sin enviar el correo de aviso.
+        $instrumentos = app(InstrumentoService::class);
+        $plantilla = $instrumentos->plantillaVigente('informe', $practica->habilitacion->tipo_practica_id);
+        if ($plantilla && ! $instrumentos->respuestaDe($practica->id, 'informe')) {
+            $instrumentos->crearRespuesta($practica->id, $plantilla);
+        }
 
         $this->command?->info('Demo de presentación lista (clave general: password | demos HU: DemoHU2026!).');
         $this->command?->line('');
