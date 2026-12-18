@@ -13,8 +13,11 @@ class DictamenController extends Controller
 {
     public function index(): JsonResponse
     {
+        // Solo prácticas en curso (para revisar sus registros) o finalizadas (para emitir el dictamen)
         return response()->json(['data' => Practica::with(['habilitacion.estudiante.user', 'habilitacion.tipoPractica'])
-            ->orderByDesc('id')->get()->map(fn ($p) => [
+            ->orderByDesc('id')->get()
+            ->filter(fn ($p) => in_array($this->estadoActual($p), ['en_curso', 'finalizada'], true))
+            ->values()->map(fn ($p) => [
                 'id' => $p->id, 'estudiante' => $p->habilitacion?->estudiante?->user?->name,
                 'tipo' => $p->habilitacion?->tipoPractica?->nombre,
             ])]);
@@ -39,6 +42,7 @@ class DictamenController extends Controller
             'confirmado' => ['required', 'accepted'],
         ]);
         abort_if(trim($datos['motivo']) === '', 422, 'La fundamentación es obligatoria.');
+        abort_if($this->estadoActual($practica) !== 'finalizada', 422, 'Solo se puede emitir el dictamen de una práctica finalizada.');
         $dictamen = DB::transaction(function () use ($practica, $request, $datos) {
             $bloqueada = Practica::whereKey($practica->id)->lockForUpdate()->firstOrFail();
             abort_if($bloqueada->dictamenes()->exists(), 409, 'Esta práctica ya tiene un dictamen registrado.');
@@ -48,5 +52,10 @@ class DictamenController extends Controller
             ]);
         });
         return response()->json(['data' => $dictamen], 201);
+    }
+
+    private function estadoActual(Practica $practica): ?string
+    {
+        return $practica->historiales()->orderByDesc('fecha_hora')->orderByDesc('id')->value('estado_nuevo');
     }
 }

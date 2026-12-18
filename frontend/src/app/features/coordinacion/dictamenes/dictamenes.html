@@ -33,6 +33,8 @@
     @if (d.dictamen; as fallo) {
       <p><strong>{{ fallo.resultado === 'aprobado' ? 'Aprobada' : 'Desaprobada' }}</strong>, {{ fecha(fallo.fecha) }}</p>
       <p class="fundamento">{{ fallo.motivo }}</p>
+    } @else if (d.practica.estado !== 'finalizada') {
+      <p>La práctica sigue {{ estado(d.practica.estado).toLowerCase() }}; el dictamen se emite cuando finalice.</p>
     } @else {
       <mat-form-field appearance="outline"><mat-label>Fundamentación</mat-label><textarea matInput [(ngModel)]="motivo" required maxlength="5000" rows="4" [disabled]="ocupado() || !!decision"></textarea></mat-form-field>
       @if (decision) {
