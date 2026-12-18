@@ -28,8 +28,8 @@ use RuntimeException;
  */
 class Hu13BitacoraDemoSeeder extends Seeder
 {
-    private const EMAIL = 'demo.hu13@alumnos.uta.cl';
-    private const PASSWORD = 'DemoHU2026!';
+    private const EMAIL = 'lucas.perez@alumnos.uta.cl';
+    private const PASSWORD = 'password';
     private const RUT_CUERPO = '22345678';
 
     public function run(): void

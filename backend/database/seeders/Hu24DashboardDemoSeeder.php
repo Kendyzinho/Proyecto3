@@ -26,7 +26,7 @@ class Hu24DashboardDemoSeeder extends Seeder
     private const ANIO = 2026;
     private const EMAIL_COORDINADORA = 'demo.hu24.coordinadora@uta.cl';
     private const EMAIL_JEFE = 'demo.hu24.jefe@uta.cl';
-    private const PASSWORD = 'DemoHU2026!';
+    private const PASSWORD = 'password';
     private const RUT_INICIAL = 22345678;
 
     // Nombres ficticios en el orden del género que asigna el seeder (mujer, hombre, otro)

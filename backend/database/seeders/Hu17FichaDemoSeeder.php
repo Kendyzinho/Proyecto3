@@ -30,9 +30,9 @@ use RuntimeException;
  */
 class Hu17FichaDemoSeeder extends Seeder
 {
-    private const EMAIL_ESTUDIANTE = 'valentina.soto.riquelme@alumnos.uta.cl';
+    private const EMAIL_ESTUDIANTE = 'valentina.soto@alumnos.uta.cl';
     private const EMAIL_COORDINADORA = 'demo.hu17.coordinadora@uta.cl';
-    private const PASSWORD = 'DemoHU2026!';
+    private const PASSWORD = 'password';
     private const RUT_ESTUDIANTE = '22345678';
 
     public function run(): void
