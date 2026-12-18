@@ -15,7 +15,7 @@
     <div><dt>RUT</dt><dd>{{ d.estudiante.rut || 'No disponible' }}</dd></div>
     <div><dt>Centro</dt><dd>{{ d.practica.centro || 'No disponible' }}</dd></div>
     <div><dt>Supervisor(a)</dt><dd>{{ d.practica.supervisor || 'No disponible' }}</dd></div>
-    <div><dt>Estado</dt><dd>{{ d.practica.estado || 'Sin historial' }}</dd></div>
+    <div><dt>Estado</dt><dd>{{ estado(d.practica.estado) }}</dd></div>
     <div><dt>Horas confirmadas / exigidas</dt><dd>{{ d.bitacora.horas_confirmadas }} / {{ d.bitacora.horas_requeridas }}</dd></div>
   </dl>
   <h3>Bitácora: {{ d.bitacora.jornadas }} registros</h3>

@@ -77,4 +77,13 @@ export class Dictamenes {
   validacion(valor: string | null): string {
     return valor === 'confirmado' ? 'Confirmado' : valor === 'rechazado' ? 'Rechazado' : 'Por confirmar';
   }
+
+  // "en_curso" → "En curso"
+  estado(valor: string | null): string {
+    const etiquetas: Record<string, string> = {
+      por_revisar: 'Por revisar', devuelta: 'Devuelta', confirmada: 'Confirmada',
+      en_curso: 'En curso', finalizada: 'Finalizada', cancelada: 'Cancelada',
+    };
+    return valor ? etiquetas[valor] ?? valor : 'Sin historial';
+  }
 }

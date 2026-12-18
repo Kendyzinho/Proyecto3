@@ -50,7 +50,7 @@ class DemoSeeder extends Seeder
 
         // HU-19: cuenta de prueba de un supervisor (clave "password", sin correo de invitación)
         $cuentaSergio = User::updateOrCreate(['email' => strtolower($sergio->correo)], [
-            'name' => 'Sergio Paredes (Supervisor)', 'rol' => 'supervisor', 'password' => 'password', 'fecha_baja' => null,
+            'name' => 'Sergio Paredes', 'rol' => 'supervisor', 'password' => 'password', 'fecha_baja' => null,
         ]);
         $sergio->update(['user_id' => $cuentaSergio->id]);
 
