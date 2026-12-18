@@ -276,6 +276,7 @@ class BitacoraService
             'id' => $practica->id,
             'tipo_practica' => $practica->habilitacion->tipoPractica?->nombre,
             'centro' => $practica->supervisor?->centro?->nombre,
+            'supervisor' => $practica->supervisor?->nombre,
             'estado' => $practica->historiales()->value('estado_nuevo'),
             'fecha_inicio' => $practica->fecha_inicio?->toDateString(),
             'fecha_fin' => $practica->fecha_fin?->toDateString(),
