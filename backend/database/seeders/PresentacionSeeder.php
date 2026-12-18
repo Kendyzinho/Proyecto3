@@ -2,7 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\Documento;
 use App\Models\HistorialPractica;
+use App\Models\Item;
 use App\Models\Periodo;
 use App\Models\Practica;
 use App\Models\RegistroDiario;
@@ -96,6 +98,8 @@ class PresentacionSeeder extends Seeder
             $instrumentos->crearRespuesta($practica->id, $plantilla);
         }
 
+        $this->prepararAlexParaDictamen();
+
         $this->command?->info('Demo de presentación lista (clave de todas las cuentas: password).');
         $this->command?->line('');
         $this->command?->line('FLUJO 1 - Solicitud profesional -> revisión -> documentos');
@@ -117,5 +121,78 @@ class PresentacionSeeder extends Seeder
         $this->command?->line('  1) Coordinadora (coordinadora@uta.cl / password) -> "Dictamen final".');
         $this->command?->line('  2) Jefe de Carrera (jefe@uta.cl / password) -> "Visación y actas" (6 dictámenes por visar).');
         $this->command?->line('  3) Coordinadora/Jefe -> "Estadísticas de acreditación" e "Informe cualitativo" (filtros/exportación).');
+    }
+
+    // Flujo 4: Alex Fuentes Araya (práctica finalizada del 1er semestre) queda listo para el dictamen:
+    // 64 h confirmadas en la bitácora, portafolio vinculado e informe confidencial enviado por su supervisora.
+    private function prepararAlexParaDictamen(): void
+    {
+        $practica = Practica::query()
+            ->whereHas('habilitacion.estudiante.user', fn ($q) => $q->where('name', 'Alex Fuentes Araya'))
+            ->with(['habilitacion.estudiante.user'])
+            ->first();
+        if (! $practica) {
+            $this->command?->warn('No se encontró la práctica de Alex Fuentes Araya: corre antes Hu24DashboardDemoSeeder.');
+            return;
+        }
+
+        // Bitácora: 16 jornadas de 4 h, todas confirmadas por la supervisora (un martes por semana)
+        $actividades = [
+            'Inducción con el equipo del centro y revisión de proyectos en curso.',
+            'Edición de cápsulas audiovisuales para redes sociales.',
+            'Diseño de gráficas para la campaña de difusión del centro.',
+            'Apoyo en grabación de entrevistas y registro fotográfico.',
+            'Montaje y corrección de color de videos institucionales.',
+            'Animación de piezas cortas para el lanzamiento de un taller.',
+            'Preparación de material gráfico para un evento del centro.',
+            'Revisión de avances con la supervisora y ajustes de piezas.',
+        ];
+        $practica->registrosDiarios()->delete();
+        $fecha = CarbonImmutable::parse($practica->fecha_inicio)->next(CarbonImmutable::TUESDAY);
+        for ($n = 0; $n < 16; $n++, $fecha = $fecha->addWeek()) {
+            RegistroDiario::create([
+                'practica_id' => $practica->id,
+                'fecha' => $fecha->toDateString(),
+                'hora_entrada' => '09:00:00',
+                'hora_salida' => '13:00:00',
+                'actividades' => $actividades[$n % count($actividades)],
+                'categoria_horas' => 'presencial',
+                'validacion' => 'confirmado',
+            ]);
+        }
+
+        // Portafolio digital vinculado en UTAMed
+        Documento::query()->updateOrCreate(
+            ['practica_id' => $practica->id, 'tipo' => 'portafolio'],
+            [
+                'user_id' => $practica->habilitacion->estudiante->user->id,
+                'archivo_o_url' => 'https://utamed.uta.cl/portafolio/alex-fuentes',
+                'fecha' => now(),
+            ],
+        );
+
+        // Informe confidencial enviado: notas 4 y 5 y un comentario de la supervisora
+        $instrumentos = app(InstrumentoService::class);
+        $plantilla = $instrumentos->plantillaVigente('informe', $practica->habilitacion->tipo_practica_id);
+        if (! $plantilla) {
+            return;
+        }
+        $respuesta = $instrumentos->respuestaDe($practica->id, 'informe') ?? $instrumentos->crearRespuesta($practica->id, $plantilla);
+        if ($respuesta->enviada()) {
+            return;
+        }
+        $filas = [];
+        foreach (Item::with('opciones')->where('plantilla_id', $plantilla->id)->orderBy('orden')->get() as $k => $item) {
+            if ($item->seRespondeConTexto()) {
+                $filas[] = ['item_id' => $item->id, 'texto' => 'Alex fue responsable y propositivo; entregó sus piezas a tiempo y se integró muy bien al equipo.'];
+                continue;
+            }
+            $nota = $k % 3 === 0 ? 4 : 5;
+            $opcion = $item->opciones->firstWhere('valor_numerico', $nota) ?? $item->opciones->first();
+            if ($opcion) {
+                $filas[] = ['item_id' => $item->id, 'opcion_id' => $opcion->id];
+            }
+        }
+        $instrumentos->guardar($respuesta, $filas, true);
     }
 }
