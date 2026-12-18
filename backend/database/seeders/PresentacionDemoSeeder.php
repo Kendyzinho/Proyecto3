@@ -28,7 +28,7 @@ use RuntimeException;
  */
 class PresentacionDemoSeeder extends Seeder
 {
-    private const PASSWORD = 'DemoHU2026!';
+    private const PASSWORD = 'password';
 
     public function run(): void
     {

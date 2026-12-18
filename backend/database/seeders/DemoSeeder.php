@@ -44,7 +44,7 @@ class DemoSeeder extends Seeder
         $this->oferta($corfo, ['Diseño gráfico y diagramación'], ['profesional' => 1]);
 
         $paula = $this->supervisor($municipalidad, 'Paula Contreras', 'pcontreras@muniarica.cl', 'Encargada de Diseño', 'Dirección de Comunicaciones');
-        $sergio = $this->supervisor($productora, 'Sergio Paredes', 'sparedes@nortevisual.cl', 'Director de Arte', 'Producción');
+        $sergio = $this->supervisor($productora, 'Sergio Paredes', 'sparedes@example.test', 'Director de Arte', 'Producción');
         $carolina = $this->supervisor($fundacion, 'Carolina Mamani Ticona', 'cmamani@fundacionuta.cl', 'Jefa de Comunicaciones', 'Comunicaciones');
         $rodrigo = $this->supervisor($corfo, 'Rodrigo Álvarez Soto', 'ralvarez@corfo.cl', 'Ejecutivo de Fomento', 'Dirección Regional');
 

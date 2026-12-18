@@ -37,7 +37,7 @@ npm start
 Iniciar sesión como Coordinación:
 
 - Correo: `demo.hu17.coordinadora@uta.cl`
-- Contraseña: `DemoHU2026!`
+- Contraseña: `password`
 
 Abrir **Centros de práctica** (`/coordinacion/centros`), seleccionar **Centro de Innovación Audiovisual** y pulsar **Ver ficha** en la fila de Valentina Soto Riquelme. También se puede entrar a **Asignación de prácticas** (`/coordinacion/asignaciones`) y abrir la ficha desde la tabla de prácticas con fechas y horarios.
 

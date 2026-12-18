@@ -96,7 +96,7 @@ class PresentacionSeeder extends Seeder
             $instrumentos->crearRespuesta($practica->id, $plantilla);
         }
 
-        $this->command?->info('Demo de presentación lista (clave general: password | demos HU: DemoHU2026!).');
+        $this->command?->info('Demo de presentación lista (clave de todas las cuentas: password).');
         $this->command?->line('');
         $this->command?->line('FLUJO 1 - Solicitud profesional -> revisión -> documentos');
         $this->command?->line('  1) Estudiante: Martín López  (martin.lopez@alumnos.uta.cl / password) -> corrige y reenvía su solicitud devuelta.');
@@ -109,9 +109,9 @@ class PresentacionSeeder extends Seeder
         $this->command?->line('  2) Coordinadora/Secretaria -> "Centros de práctica": revisa centros, cupos y supervisores.');
         $this->command?->line('');
         $this->command?->line('FLUJO 3 - Seguimiento de práctica en curso');
-        $this->command?->line('  1) Estudiante: Lucas Pérez (demo.hu13@alumnos.uta.cl / DemoHU2026!) -> "Bitácora": registra jornada.');
+        $this->command?->line('  1) Estudiante: Lucas Pérez (lucas.perez@alumnos.uta.cl / password) -> "Bitácora": registra jornada.');
         $this->command?->line('  2) Supervisor: Sergio Paredes (sparedes@example.test / password) -> "Asistencia semanal" / "Informe confidencial" (solicitado) / "Alertas".');
-        $this->command?->line('  3) Coordinadora (coordinadora@uta.cl / password) -> "Visitas técnicas" + pauta, "Ficha estudiante" (Valentina Soto, valentina.soto.riquelme@alumnos.uta.cl), "Alertas".');
+        $this->command?->line('  3) Coordinadora (coordinadora@uta.cl / password) -> "Visitas técnicas" + pauta, "Ficha estudiante" (Valentina Soto, valentina.soto@alumnos.uta.cl), "Alertas".');
         $this->command?->line('');
         $this->command?->line('FLUJO 4 - Cierre y acreditación');
         $this->command?->line('  1) Coordinadora (coordinadora@uta.cl / password) -> "Dictamen final".');
