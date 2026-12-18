@@ -44,7 +44,13 @@ export class EstadisticasAcreditacionApi {
 function parametros(filtros: FiltrosEstadisticas): HttpParams {
   let params = new HttpParams();
   for (const [clave, valores] of Object.entries(filtros)) {
-    for (const valor of valores) params = params.append(`${clave}[]`, String(valor));
+    if (valores === undefined || valores === null) continue;
+    // Las listas van como clave[]; un texto suelto (pregunta_grafico) va tal cual, no letra por letra
+    if (Array.isArray(valores)) {
+      for (const valor of valores) params = params.append(`${clave}[]`, String(valor));
+    } else {
+      params = params.set(clave, String(valores));
+    }
   }
   return params;
 }
