@@ -70,7 +70,7 @@ class Hu13BitacoraDemoSeeder extends Seeder
                 ['email' => self::EMAIL],
                 [
                     'rut' => $this->rutDemoDisponible(),
-                    'name' => 'Lucas Pérez (Estudiante)',
+                    'name' => 'Lucas Pérez Gómez',
                     'password' => Hash::make(self::PASSWORD),
                     'rol' => null,
                     'fecha_baja' => null,
@@ -93,7 +93,7 @@ class Hu13BitacoraDemoSeeder extends Seeder
             $centro = CentroPractica::query()->updateOrCreate(
                 ['rut' => '76.223.456-4'],
                 [
-                    'razon_social' => 'Estudio Horizonte Digital SpA (Demo)',
+                    'razon_social' => 'Estudio Horizonte Digital SpA',
                     'nombre' => 'Estudio Horizonte Digital',
                     'direccion' => 'Av. 18 de Septiembre 1250, Arica (dato ficticio)',
                     'telefono' => '+56 58 220 0000',
@@ -106,7 +106,7 @@ class Hu13BitacoraDemoSeeder extends Seeder
             AcuerdoColaboracion::query()->updateOrCreate(
                 ['centro_id' => $centro->id, 'tipo' => 'tradicional'],
                 [
-                    'representante_legal' => 'Representante Demo',
+                    'representante_legal' => 'Claudia Herrera Rojas',
                     'fecha_inicio' => $hoy->subYear()->toDateString(),
                     'fecha_termino' => $hoy->addYear()->toDateString(),
                     'archivo_pdf' => null,
@@ -115,7 +115,7 @@ class Hu13BitacoraDemoSeeder extends Seeder
             $supervisor = Supervisor::query()->updateOrCreate(
                 ['centro_id' => $centro->id, 'correo' => 'supervisor.hu13@example.test'],
                 [
-                    'nombre' => 'Carla Ríos (Supervisor)',
+                    'nombre' => 'Carla Ríos',
                     'telefono' => '+56 9 5555 0130',
                     'cargo' => 'Diseñadora multimedia',
                     'unidad' => 'Diseño digital',
@@ -188,7 +188,7 @@ class Hu13BitacoraDemoSeeder extends Seeder
             $this->registro($practica, $inasistencia, [
                 'actividades' => null,
                 'validacion' => 'confirmado',
-                'justificacion' => 'Inasistencia informada y aceptada para demostración.',
+                'justificacion' => 'Control médico en el CESFAM.',
                 'fecha_justificacion' => $inasistencia->setTime(10, 0),
                 'recuperacion_programada' => $recuperacion->toDateString(),
             ]);

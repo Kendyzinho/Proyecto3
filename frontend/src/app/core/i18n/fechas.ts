@@ -38,3 +38,18 @@ export function fechaIso(valor: Date | string | null | undefined): string {
   if (typeof valor === 'string') return valor;
   return isValid(valor) ? format(valor, 'yyyy-MM-dd') : '';
 }
+
+// El reloj de Material entrega un Date y la API trabaja con "09:00"
+export function horaComoFecha(valor: string | null | undefined): Date | null {
+  if (!valor) return null;
+  const [horas, minutos] = valor.split(':').map(Number);
+  const fecha = new Date();
+  fecha.setHours(horas, minutos, 0, 0);
+  return fecha;
+}
+
+export function horaTexto(valor: Date | string | null | undefined): string {
+  if (!valor) return '';
+  if (typeof valor === 'string') return valor.slice(0, 5);
+  return isValid(valor) ? format(valor, 'HH:mm') : '';
+}

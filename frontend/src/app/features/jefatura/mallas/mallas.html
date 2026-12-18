@@ -1,18 +1,18 @@
 <div class="encabezado-pagina">
   <h1>Mallas y prácticas</h1>
-  <span [matTooltip]="hayEnPreparacion() ? 'Publica la malla en preparación antes de crear otra' : ''">
-    <button matButton="filled" type="button" [disabled]="hayEnPreparacion()" (click)="nuevaMalla()">
+  @if (!hayEnPreparacion()) {
+    <button matButton="filled" type="button" (click)="nuevaMalla()">
       <mat-icon>add</mat-icon>
       Nueva malla
     </button>
-  </span>
+  }
 </div>
 
 @if (cargando()) {
   <p class="vacio">Cargando mallas…</p>
 } @else if (mallas().length === 0) {
   <section class="tarjeta">
-    <p class="vacio">Todavía no hay mallas. Crea una con «Nueva malla».</p>
+    <p class="vacio">Sin mallas.</p>
   </section>
 }
 
@@ -36,7 +36,7 @@
     </div>
 
     @if (malla.practicas.length === 0) {
-      <p class="vacio">Esta malla todavía no tiene prácticas.</p>
+      <p class="vacio">Sin prácticas.</p>
     } @else {
       <table mat-table class="tabla" [dataSource]="malla.practicas">
         <ng-container matColumnDef="nombre">
@@ -51,10 +51,17 @@
 
         <ng-container matColumnDef="horas">
           <th mat-header-cell *matHeaderCellDef>Horas</th>
-          <td mat-cell *matCellDef="let practica">
-            {{ practica.horas_requeridas }} h total
-            <small>Presenciales: {{ practica.horas_presenciales_requeridas ?? practica.horas_requeridas }} h · Autónomas: {{ practica.horas_autonomas_requeridas ?? 0 }} h</small>
-          </td>
+          <td mat-cell *matCellDef="let practica">{{ practica.horas_requeridas }} h</td>
+        </ng-container>
+
+        <ng-container matColumnDef="presenciales">
+          <th mat-header-cell *matHeaderCellDef>Presenciales</th>
+          <td mat-cell *matCellDef="let practica">{{ practica.horas_presenciales_requeridas ?? practica.horas_requeridas }} h</td>
+        </ng-container>
+
+        <ng-container matColumnDef="autonomas">
+          <th mat-header-cell *matHeaderCellDef>Autónomas</th>
+          <td mat-cell *matCellDef="let practica">{{ practica.horas_autonomas_requeridas ?? 0 }} h</td>
         </ng-container>
 
         <ng-container matColumnDef="prerrequisito">
@@ -65,7 +72,7 @@
         <ng-container matColumnDef="acciones">
           <th mat-header-cell *matHeaderCellDef></th>
           <td mat-cell *matCellDef="let practica">
-            <button mat-icon-button type="button" matTooltip="Editar"
+            <button mat-icon-button type="button"
                     [attr.aria-label]="'Editar ' + practica.nombre" (click)="editar(malla, practica)">
               <mat-icon>edit</mat-icon>
             </button>

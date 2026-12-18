@@ -19,15 +19,13 @@
   } @else if (practicas().length === 0 && enviadas().length === 0) {
     <p class="vacio">No tienes estudiantes en práctica a tu cargo.</p>
   } @else if (enviadas().length === 0) {
-    <p class="vacio">
-      Todavía no envías alertas. Si pasa algo con un estudiante, usa <strong>Generar alerta</strong> para avisar a Coordinación y Jefatura.
-    </p>
+    <p class="vacio">Sin alertas enviadas.</p>
   } @else {
     <div class="tabla-contenedor">
       <table mat-table [dataSource]="enviadas()" class="tabla enviadas" aria-labelledby="enviadas-titulo">
         <ng-container matColumnDef="fecha">
           <th mat-header-cell *matHeaderCellDef>Fecha</th>
-          <td mat-cell *matCellDef="let alerta" class="sin-corte">{{ alerta.fecha_generada | date: 'dd-MM-yyyy HH:mm' }}</td>
+          <td mat-cell *matCellDef="let alerta" class="sin-corte">{{ alerta.fecha_generada | date: 'dd/MM/yyyy HH:mm' }}</td>
         </ng-container>
         <ng-container matColumnDef="estudiante">
           <th mat-header-cell *matHeaderCellDef>Estudiante</th>
@@ -45,7 +43,7 @@
           <td mat-cell *matCellDef="let alerta" class="sin-corte">
             @if (alerta.fecha_atencion) {
               <span class="estado estado--exito">Revisada</span>
-              <div class="detalle">{{ alerta.fecha_atencion | date: 'dd-MM-yyyy' }}</div>
+              <div class="detalle">{{ alerta.fecha_atencion | date: 'dd/MM/yyyy' }}</div>
             } @else {
               <span class="estado estado--advertencia">Por revisar</span>
             }

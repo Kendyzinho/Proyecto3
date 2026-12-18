@@ -23,7 +23,7 @@
         <button type="button" class="fila" [class.fila--activa]="seleccionada().id === solicitud.id" (click)="seleccionar(solicitud.id)">
           <span class="avatar">{{ iniciales(solicitud.estudianteNombre) }}</span>
           <span class="fila__nombre">{{ solicitud.estudianteNombre }}</span>
-          <span class="fila__fecha">{{ solicitud.actualizadaEn | date:'dd-MM HH:mm' }}</span>
+          <span class="fila__fecha">{{ solicitud.actualizadaEn | date:'dd/MM HH:mm' }}</span>
         </button>
       } @empty {
         <p class="vacio">No hay solicitudes para estos filtros.</p>
@@ -63,7 +63,7 @@
         <h3><mat-icon>work_outline</mat-icon>Práctica</h3>
         <dl class="datos">
           <div class="dato"><dt>Modalidad</dt><dd>{{ solicitud.horario.modalidad }}</dd></div>
-          <div class="dato"><dt>Período</dt><dd>{{ solicitud.horario.fechaInicio | date:'dd-MM' }} al {{ solicitud.horario.fechaTermino | date:'dd-MM-yyyy' }}</dd></div>
+          <div class="dato"><dt>Período</dt><dd>{{ solicitud.horario.fechaInicio | date:'dd/MM' }} al {{ solicitud.horario.fechaTermino | date:'dd/MM/yyyy' }}</dd></div>
           <div class="dato datos__completo"><dt>Tareas</dt><dd class="tareas">{{ solicitud.tareas }}</dd></div>
         </dl>
         <p class="prerrequisito">

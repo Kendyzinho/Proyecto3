@@ -70,4 +70,11 @@ export class Dictamenes {
   }
 
   enlaceSeguro(url: string): boolean { return /^https?:\/\//i.test(url); }
+
+  // "2026-12-08 10:00:00" → "08/12/2026"
+  fecha(valor: string): string { return valor ? valor.slice(0, 10).split('-').reverse().join('/') : ''; }
+
+  validacion(valor: string | null): string {
+    return valor === 'confirmado' ? 'Confirmado' : valor === 'rechazado' ? 'Rechazado' : 'Por confirmar';
+  }
 }

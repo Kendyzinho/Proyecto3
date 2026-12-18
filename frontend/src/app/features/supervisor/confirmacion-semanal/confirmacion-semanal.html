@@ -81,7 +81,6 @@
           <textarea matInput rows="3" maxlength="1000" [value]="observacion()"
                     (input)="observacion.set($any($event.target).value)"></textarea>
         </mat-form-field>
-        <p class="texto">Los días que confirmes ya no se podrán modificar.</p>
         <button matButton="filled" type="button" [disabled]="!completa() || enviando()" (click)="enviar()">
           {{ enviando() ? 'Enviando…' : 'Enviar confirmación' }}
         </button>

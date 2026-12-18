@@ -29,6 +29,12 @@ class Hu24DashboardDemoSeeder extends Seeder
     private const PASSWORD = 'DemoHU2026!';
     private const RUT_INICIAL = 22345678;
 
+    // Nombres ficticios en el orden del género que asigna el seeder (mujer, hombre, otro)
+    private const NOMBRES = [
+        1 => ['Catalina Morales Díaz', 'Benjamín Rojas Castro', 'Alex Fuentes Araya', 'Francisca Vargas León', 'Sebastián Muñoz Tapia', 'Ariel Soto Navarro'],
+        2 => ['Vicente Díaz Romero', 'Dani Contreras Silva', 'Martina Espinoza Reyes', 'Joaquín Castillo Vera', 'Sam Gutiérrez Pino', 'Isidora Núñez Ortiz'],
+    ];
+
     private const ESCENARIOS = [
         1 => [
             ['presencial', 'Sí', ['Diseño gráfico y diagramación', 'Branding'], 'finalizada', 'aprobado'],
@@ -71,11 +77,11 @@ class Hu24DashboardDemoSeeder extends Seeder
             $this->call(PercepcionCentroSeeder::class);
             $coordinadora = User::query()->updateOrCreate(
                 ['email' => self::EMAIL_COORDINADORA],
-                ['name' => 'Coordinadora Demo HU-24', 'password' => Hash::make(self::PASSWORD), 'rol' => 'coordinadora', 'fecha_baja' => null, 'motivo_baja' => null],
+                ['name' => 'Carolina Díaz Paredes', 'password' => Hash::make(self::PASSWORD), 'rol' => 'coordinadora', 'fecha_baja' => null, 'motivo_baja' => null],
             );
             User::query()->updateOrCreate(
                 ['email' => self::EMAIL_JEFE],
-                ['name' => 'Jefe Demo HU-24', 'password' => Hash::make(self::PASSWORD), 'rol' => 'jefe', 'fecha_baja' => null, 'motivo_baja' => null],
+                ['name' => 'Hernán Vega Castillo', 'password' => Hash::make(self::PASSWORD), 'rol' => 'jefe', 'fecha_baja' => null, 'motivo_baja' => null],
             );
             $periodos = collect([1, 2])->map(fn (int $semestre) => Periodo::query()->firstOrCreate(
                 ['anio' => self::ANIO, 'semestre' => $semestre],
@@ -86,13 +92,13 @@ class Hu24DashboardDemoSeeder extends Seeder
             if (! $tipo) throw new RuntimeException('No hay un tipo laboral vigente. Ejecuta CatalogoSeeder o configura una malla vigente.');
 
             $centro = CentroPractica::query()->updateOrCreate(
-                ['nombre' => 'Centro UTA Demo HU-24'],
-                ['rut' => null, 'razon_social' => 'Universidad de Tarapacá (centro de demostración)', 'direccion' => 'Arica',
+                ['nombre' => 'Centro de Diseño UTA'],
+                ['rut' => null, 'razon_social' => 'Universidad de Tarapacá', 'direccion' => 'Arica',
                     'telefono' => null, 'es_interno' => true, 'fecha_alta' => '2025-01-01', 'fecha_baja' => null, 'motivo_baja' => null],
             );
             $supervisor = Supervisor::query()->updateOrCreate(
                 ['centro_id' => $centro->id, 'correo' => 'supervisor.hu24@example.test'],
-                ['nombre' => 'Supervisora Demo HU-24', 'telefono' => null, 'cargo' => 'Supervisión de práctica',
+                ['nombre' => 'Marcela Tapia Godoy', 'telefono' => null, 'cargo' => 'Supervisión de práctica',
                     'unidad' => 'Diseño multimedia', 'fecha_alta' => '2025-01-01', 'fecha_baja' => null],
             );
             // Si existe el set demo HU-17, se reutiliza solo su supervisor de demostración para variar el centro analizado.
@@ -107,7 +113,7 @@ class Hu24DashboardDemoSeeder extends Seeder
                 foreach (self::ESCENARIOS[$periodo->semestre] as $indice => [$modalidad, $remuneracion, $labores, $estado, $resultado]) {
                     $email = sprintf('demo.hu24.%d.s%d.%d@alumnos.uta.cl', self::ANIO, $periodo->semestre, $indice + 1);
                     $usuario = User::query()->updateOrCreate(['email' => $email], [
-                        'rut' => $this->rutDisponible($email), 'name' => 'Estudiante Demo HU-24 S'.$periodo->semestre.'-'.($indice + 1),
+                        'rut' => $this->rutDisponible($email), 'name' => self::NOMBRES[$periodo->semestre][$indice],
                         'password' => Hash::make(self::PASSWORD), 'rol' => null, 'fecha_baja' => null, 'motivo_baja' => null,
                     ]);
                     $estudiante = Estudiante::query()->updateOrCreate(['user_id' => $usuario->id], [
@@ -144,7 +150,7 @@ class Hu24DashboardDemoSeeder extends Seeder
                         Dictamen::query()->create([
                             'practica_id' => $practica->id, 'coordinadora_id' => $coordinadora->id,
                             'acta_id' => null, 'resultado' => $resultado,
-                            'motivo' => $resultado === 'reprobado' ? 'Resultado ficticio de demostración HU-24.' : null,
+                            'motivo' => $resultado === 'reprobado' ? 'No cumplió con las horas requeridas de la práctica.' : null,
                             'fecha' => $periodo->semestre === 1 ? '2026-06-25 12:00:00' : '2026-12-10 12:00:00',
                         ]);
                     }

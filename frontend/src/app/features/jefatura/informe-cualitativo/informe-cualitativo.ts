@@ -63,13 +63,20 @@ export class InformeCualitativo {
   protected cambiarNota(valor: number | null): void { this.nota.set(valor); this.cargar(); }
   protected cambiarOrdenCentro(valor: 'mejores' | 'peores' | null): void { this.ordenCentro.set(valor); }
 
+  // Nota en texto de color: 1-2 rojo, 3 ámbar, 4-5 verde
   protected claseNota(nota: number | null): string {
-    if (nota == null) return 'nota--sin';
-    if (nota <= 2) return 'nota--baja';
-    if (nota === 3) return 'nota--media';
-    if (nota === 4) return 'nota--alta';
-    return 'nota--muy-alta';
+    if (nota == null) return '';
+    if (nota <= 2) return 'estado estado--error';
+    if (nota === 3) return 'estado estado--advertencia';
+    return 'estado estado--exito';
   }
+
+  protected readonly Math = Math;
+
+  protected numero(valor: number | null | undefined): string {
+    return valor == null ? '—' : valor.toLocaleString('es-CL', { maximumFractionDigits: 1 });
+  }
+
 
   protected exportar(): void {
     if (!this.periodo() || this.total() === 0) return;

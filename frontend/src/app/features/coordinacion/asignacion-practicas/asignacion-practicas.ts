@@ -118,7 +118,7 @@ export class AsignacionPracticas {
   }
 
   protected textoFechas(practica: CalendarioPractica): string {
-    const formato = (fecha: string) => fecha.split('-').reverse().join('-');
+    const formato = (fecha: string) => fecha.split('-').reverse().join('/');
     return practica.fecha_inicio && practica.fecha_fin ? `${formato(practica.fecha_inicio)} a ${formato(practica.fecha_fin)}` : '';
   }
 

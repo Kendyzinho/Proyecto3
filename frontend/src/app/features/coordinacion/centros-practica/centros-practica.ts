@@ -759,4 +759,9 @@ export class CentrosPractica {
         : centro)),
     );
   }
+
+  // Promedio con coma decimal: 3.4 → "3,4"
+  protected numero(valor: number | null | undefined): string {
+    return valor == null ? '—' : valor.toLocaleString('es-CL', { maximumFractionDigits: 1 });
+  }
 }

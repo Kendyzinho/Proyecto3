@@ -9,7 +9,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
-import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { PROVEEDORES_FECHA, fechaIso } from '../../../core/i18n/fechas';
 import { mensajeDeError } from '../../secretaria/usuarios/usuarios-api';
@@ -34,7 +33,6 @@ const MENSAJES: Record<ResultadoPractica, string> = {
     MatIconModule,
     MatInputModule,
     MatTableModule,
-    MatTooltipModule,
   ],
   providers: PROVEEDORES_FECHA,
   templateUrl: './mallas.html',
@@ -45,7 +43,7 @@ export class Mallas {
   private readonly dialogo = inject(MatDialog);
   private readonly aviso = inject(MatSnackBar);
 
-  protected readonly columnas = ['nombre', 'categoria', 'horas', 'prerrequisito', 'acciones'];
+  protected readonly columnas = ['nombre', 'categoria', 'horas', 'presenciales', 'autonomas', 'prerrequisito', 'acciones'];
   protected readonly mallas = signal<Malla[]>([]);
   protected readonly cargando = signal(true);
   protected readonly hayEnPreparacion = computed(() => this.mallas().some((m) => m.estado === 'en_preparacion'));

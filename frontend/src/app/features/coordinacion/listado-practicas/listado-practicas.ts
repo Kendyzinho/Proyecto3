@@ -153,7 +153,7 @@ export class ListadoPracticas {
   }
 
   private fecha(valor: string): string {
-    return valor.split('-').reverse().join('-');
+    return valor.split('-').reverse().join('/');
   }
 
   private nombreArchivo(): string {

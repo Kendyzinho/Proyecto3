@@ -299,17 +299,16 @@
               >
             }
           </div>
-          <strong>{{ percepcion.promedio_estrellas }} <span>/ 5</span></strong>
+          <strong>{{ numero(percepcion.promedio_estrellas) }} <span>/ 5</span></strong>
           <span>{{ percepcion.respuestas }} estudiantes evaluaron</span>
         </div>
-        <p class="secundario">{{ percepcion.formula }}</p>
         <div class="percepcion-preguntas">
           @for (pregunta of percepcion.preguntas; track pregunta.clave) {
             @if (pregunta.promedio !== null) {
               <div class="fila-grafico">
                 <div>
                   <span>{{ pregunta.nombre }}</span
-                  ><strong>{{ pregunta.promedio }} / 5 · {{ pregunta.respuestas }}</strong>
+                  ><strong>{{ numero(pregunta.promedio) }} ({{ pregunta.respuestas }} {{ pregunta.respuestas === 1 ? 'respuesta' : 'respuestas' }})</strong>
                 </div>
                 <div
                   class="barra barra--estrellas"
@@ -363,9 +362,6 @@
             [attr.aria-pressed]="filtro() === opcion.valor"
             (click)="seleccionarFiltro(opcion.valor)"
           >
-            @if (filtro() === opcion.valor) {
-              <mat-icon>check</mat-icon>
-            }
             {{ opcion.texto }}
           </button>
         }
@@ -420,11 +416,7 @@
                 </button>
               </td>
               <td>
-                <span class="etiquetas">
-                  @for (area of centro.areas; track area) {
-                    <span class="etiqueta">{{ area }}</span>
-                  }
-                </span>
+                {{ centro.areas.join(', ') }}
               </td>
               <td>
                 <span
@@ -436,21 +428,11 @@
               <td>{{ cuposLibres(centro) }}</td>
               <td class="secundario">{{ supervisoresResumen(centro) }}</td>
               <td>
-                <span
-                  class="estrellas-lista"
-                  [attr.aria-label]="
-                    centro.percepcion?.promedio_estrellas == null
-                      ? 'Sin calificación'
-                      : centro.percepcion?.promedio_estrellas + ' de 5 estrellas'
-                  "
-                  ><mat-icon>star</mat-icon
-                  ><strong>{{ centro.percepcion?.promedio_estrellas ?? '—' }}</strong
-                  ><small>{{ centro.percepcion?.respuestas ?? 0 }} eval.</small></span
-                >
+                {{ numero(centro.percepcion?.promedio_estrellas ?? null) }}
               </td>
               <td>
                 <span class="estado" [class]="estadoCentroClass(centro.estado)">{{
-                  centro.estado
+                  centro.estado === 'Sin acuerdo' ? 'Inactivo' : centro.estado
                 }}</span>
               </td>
             </tr>
@@ -639,9 +621,6 @@
             [attr.aria-pressed]="areasSeleccionadas().includes(area)"
             (click)="alternarArea(area)"
           >
-            @if (areasSeleccionadas().includes(area)) {
-              <mat-icon>check</mat-icon>
-            }
             {{ area }}
           </button>
         }

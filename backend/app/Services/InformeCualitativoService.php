@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Periodo;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -87,7 +88,7 @@ class InformeCualitativoService
             $consulta->where('plantilla.instrumento', $filtros['fuente']);
         }
         if (! empty($filtros['nota'])) {
-            $consulta->where('opcion.valor_numerico', (int) $filtros['nota']);
+            $consulta->where('item.tipo_respuesta', 'escala')->where('opcion.valor_numerico', (int) $filtros['nota']);
         }
 
         return $consulta->select([
@@ -110,9 +111,9 @@ class InformeCualitativoService
     private function serializar(object $fila): array
     {
         $respuesta = $fila->texto;
-        $nota = $fila->valor_numerico !== null ? (int) $fila->valor_numerico : null;
+        // Solo las preguntas de escala tienen nota; las de sí/no y selección muestran la opción elegida
+        $nota = $fila->tipo_respuesta === 'escala' && $fila->valor_numerico !== null ? (int) $fila->valor_numerico : null;
         if ($fila->tipo_respuesta !== 'texto') {
-            // Para escalas numéricas se muestra solo la nota (sin etiquetas tipo "de acuerdo").
             $respuesta = $nota !== null ? (string) $nota : ($fila->opcion ?? '');
         }
 
@@ -128,7 +129,7 @@ class InformeCualitativoService
             'pregunta' => $fila->pregunta,
             'respuesta' => $respuesta ?? '',
             'nota' => $nota,
-            'fecha' => $fila->fecha_envio ? substr((string) $fila->fecha_envio, 0, 10) : '',
+            'fecha' => $fila->fecha_envio ? Carbon::parse($fila->fecha_envio)->format('d/m/Y') : '',
         ];
     }
 

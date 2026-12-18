@@ -29,26 +29,22 @@
 }
 
 // En las actas emitidas cada dato va en una sola línea
-.emitidas .mat-mdc-cell,
-.emitidas .detalle {
+.emitidas .mat-mdc-cell {
   white-space: nowrap;
 }
 
-// Aviso cuando falta la firma para visar
+// Requisito previo para visar: falta la firma
 .aviso-firma {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin: 0 24px 16px;
-  padding: 12px 16px;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 20px 24px;
+  padding: 12px 20px;
   border-radius: 8px;
-  background: #eff6ff;
-  color: #1e3a8a;
+  background: #e1edf8;
+  color: #212d4a;
   font-size: 14px;
-
-  span {
-    flex: 1;
-  }
 }
 
 // Enlace que abre el motivo completo de la anulación
@@ -57,8 +53,9 @@
   padding: 0;
   border: 0;
   background: none;
-  color: #1d4ed8;
+  color: #355085;
   font: inherit;
+  font-size: 14px;
   text-decoration: underline;
   cursor: pointer;
 }
@@ -72,13 +69,9 @@
   width: 56px;
 }
 
-.resultado {
-  max-width: 280px;
-}
-
-.detalle {
-  color: #5b6b80;
-  font-size: 12px;
+.motivo {
+  max-width: 240px;
+  white-space: normal;
 }
 
 .anular {

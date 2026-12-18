@@ -9,14 +9,15 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
+import { MatTimepickerModule } from '@angular/material/timepicker';
 
-import { PROVEEDORES_FECHA, fechaIso } from '../../../core/i18n/fechas';
+import { PROVEEDORES_FECHA, fechaIso, horaComoFecha, horaTexto } from '../../../core/i18n/fechas';
 import { BitacoraApi } from './bitacora-api';
 import { CategoriaHoras, GuardarJornada, InformarInasistencia, PracticaBitacora, PracticaBitacoraDetalle, RegistroDiario, TipoRegistroDiario } from './bitacora.model';
 
 @Component({
   selector: 'app-bitacora',
-  imports: [DatePipe, FormsModule, MatButtonModule, MatDatepickerModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressBarModule, MatSelectModule],
+  imports: [DatePipe, FormsModule, MatButtonModule, MatDatepickerModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressBarModule, MatSelectModule, MatTimepickerModule],
   // Mismo calendario en español que el resto del sistema
   providers: PROVEEDORES_FECHA,
   templateUrl: './bitacora.html',
@@ -36,8 +37,8 @@ export class Bitacora {
   practicaId: number | null = null;
   // El calendario entrega un Date; a la API siempre va como texto "2026-11-27" (fechaIso)
   fecha: string | Date = fechaLocal();
-  horaEntrada = '';
-  horaSalida = '';
+  horaEntrada: Date | null = null;
+  horaSalida: Date | null = null;
   categoriaHoras: CategoriaHoras = 'presencial';
   actividades = '';
   justificacion = '';
@@ -82,8 +83,8 @@ export class Bitacora {
       this.recuperacionProgramada = registro.recuperacion_programada ?? '';
     } else {
       this.modo.set('jornada');
-      this.horaEntrada = registro.hora_entrada ?? '';
-      this.horaSalida = registro.hora_salida ?? '';
+      this.horaEntrada = horaComoFecha(registro.hora_entrada);
+      this.horaSalida = horaComoFecha(registro.hora_salida);
       this.categoriaHoras = registro.categoria_horas ?? 'presencial';
       this.actividades = registro.actividades ?? '';
     }
@@ -102,7 +103,7 @@ export class Bitacora {
     if (!practica || this.practicaId === null || this.guardando()) return;
 
     const datos: GuardarJornada | InformarInasistencia = this.modo() === 'jornada'
-      ? { tipo: 'jornada', hora_entrada: this.horaEntrada, hora_salida: this.horaSalida, categoria_horas: this.categoriaHoras, actividades: this.actividades.trim() }
+      ? { tipo: 'jornada', hora_entrada: horaTexto(this.horaEntrada), hora_salida: horaTexto(this.horaSalida), categoria_horas: this.categoriaHoras, actividades: this.actividades.trim() }
       : { tipo: 'inasistencia', justificacion: this.justificacion.trim(), recuperacion_programada: fechaIso(this.recuperacionProgramada) };
 
     this.guardando.set(true);
@@ -112,8 +113,8 @@ export class Bitacora {
         this.guardando.set(false);
         this.registroEditado.set(null);
         this.mensaje.set(this.modo() === 'jornada'
-          ? 'Jornada guardada. Sus horas se sumarán cuando el supervisor la confirme.'
-          : 'Inasistencia informada. Se solicitó notificar por correo al supervisor y a Coordinación.');
+          ? 'Jornada guardada.'
+          : 'Inasistencia informada.');
         this.limpiarFormulario();
         this.api.detalle(this.practicaId!).subscribe({
           next: ({ data }) => this.practica.set(data),
@@ -139,15 +140,6 @@ export class Bitacora {
     return fechaLocal();
   }
 
-  abrirSelector(input: HTMLInputElement): void {
-    if (typeof input.showPicker === 'function') {
-      input.showPicker();
-      return;
-    }
-
-    input.focus();
-    input.click();
-  }
 
   fechaLegible(fecha: string): string {
     const [anio, mes, dia] = fecha.split('-');
@@ -170,8 +162,8 @@ export class Bitacora {
 
   private limpiarFormulario(): void {
     this.fecha = fechaLocal();
-    this.horaEntrada = '';
-    this.horaSalida = '';
+    this.horaEntrada = null;
+    this.horaSalida = null;
     this.categoriaHoras = 'presencial';
     this.actividades = '';
     this.justificacion = '';
