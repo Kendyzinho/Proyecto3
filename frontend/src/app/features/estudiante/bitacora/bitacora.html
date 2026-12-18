@@ -34,6 +34,9 @@
         </div>
       </div>
     }
+    @if (actual.supervisor) {
+      <p class="progreso__supervisor">Supervisor(a): <strong>{{ actual.supervisor }}</strong></p>
+    }
   </section>
 
   @if (actual.puede_registrar || registroEditado() !== null) {

@@ -5,6 +5,7 @@
 .progreso { padding: 20px 24px; }
 .progreso h2 { margin: 0 0 6px; font-size: 18px; }
 .progreso p { margin: 0 0 12px; color: #52627a; }
+.progreso .progreso__supervisor { margin: 14px 0 0; }
 .progreso__categorias { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 14px; }
 .progreso__categorias > div { display: grid; gap: 8px; }
 .decision-historica { color: #5b6b80 !important; font-size: 12px; }

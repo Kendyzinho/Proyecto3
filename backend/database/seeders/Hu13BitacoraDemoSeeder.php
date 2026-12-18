@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Documento;
 use App\Models\Estudiante;
 use App\Models\Habilitacion;
 use App\Models\HistorialPractica;
@@ -11,6 +12,7 @@ use App\Models\RegistroDiario;
 use App\Models\Supervisor;
 use App\Models\TipoPractica;
 use App\Models\User;
+use App\Services\DocumentoService;
 use App\Support\Rut;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
@@ -184,6 +186,16 @@ class Hu13BitacoraDemoSeeder extends Seeder
                 'actividades' => 'Preparación de recursos gráficos para una publicación digital.',
                 'validacion' => null,
             ]);
+
+            // Práctica en curso: la carta de presentación y el seguro ya están generados (mismo servicio que HU-10)
+            $coordinadora = User::query()->where('rol', 'coordinadora')->orderBy('id')->first();
+            if ($coordinadora) {
+                foreach (DocumentoService::TIPOS as $tipoDocumento) {
+                    if (! Documento::query()->where('practica_id', $practica->id)->where('tipo', $tipoDocumento)->exists()) {
+                        app(DocumentoService::class)->generar($practica, $tipoDocumento, $coordinadora);
+                    }
+                }
+            }
 
             $this->command?->info('Bitácora lista (HU-13). Estudiante: '.self::EMAIL.' / '.self::PASSWORD);
             $this->command?->line('Práctica en curso: '.$tipo->nombre.' en '.$centro->nombre.'. Horas confirmadas: 22 de '.$tipo->horas_requeridas.'.');

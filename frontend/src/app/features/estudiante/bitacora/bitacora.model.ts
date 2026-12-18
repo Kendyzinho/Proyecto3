@@ -24,6 +24,7 @@ export interface PracticaBitacora {
   id: number;
   tipo_practica: string | null;
   centro: string | null;
+  supervisor: string | null;
   estado: string | null;
   fecha_inicio: string | null;
   fecha_fin: string | null;

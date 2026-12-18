@@ -25,6 +25,14 @@ export class PercepcionCentro {
   protected readonly aviso = signal('');
   protected readonly guardando = signal(false);
   protected readonly cargando = signal(true);
+  // "en_curso" → "en curso", para la lista de prácticas
+  protected estadoPractica(valor: string | null): string {
+    const etiquetas: Record<string, string> = {
+      por_revisar: 'por revisar', devuelta: 'devuelta', confirmada: 'confirmada',
+      en_curso: 'en curso', finalizada: 'finalizada', cancelada: 'cancelada',
+    };
+    return valor ? etiquetas[valor] ?? valor : 'pendiente';
+  }
   protected readonly errorCarga = signal(false);
   protected readonly preguntas: Pregunta[] = [
     { key: 'satisfaccion_practica', label: '¿Qué tan satisfecho/a está con su práctica en general?', type: 'scale', options: ['1 — Nada satisfecho/a', '2', '3', '4', '5 — Muy satisfecho/a'] },
