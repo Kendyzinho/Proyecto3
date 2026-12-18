@@ -121,6 +121,14 @@ export class EstadisticasAcreditacionComponent {
 
   protected ancho(porcentaje: number): string { return `${Math.max(0, Math.min(100, porcentaje))}%`; }
   protected porcentajeCuenta(cantidad: number, total: number): number { return total ? Math.max(0, Math.min(100, cantidad * 100 / total)) : 0; }
+  // Gráfico circular de remuneración: verde remunerada, rojo no remunerada, gris sin respuesta
+  protected estiloTorta(si: number, no: number, sinRespuesta: number): string {
+    const total = si + no + sinRespuesta;
+    if (!total) return 'conic-gradient(#e2e8f0 0 100%)';
+    const corteSi = si * 100 / total;
+    const corteNo = (si + no) * 100 / total;
+    return `conic-gradient(#15803d 0 ${corteSi}%, #b91c1c ${corteSi}% ${corteNo}%, #cbd5e1 ${corteNo}% 100%)`;
+  }
   protected anchoLikert(promedio: number | null): string { return `${promedio === null ? 0 : Math.max(0, Math.min(100, promedio * 20))}%`; }
   // La columna más alta ocupa todo el alto; las demás en proporción
   protected altoColumna(cantidad: number, distribucion: { cantidad: number }[]): string {
