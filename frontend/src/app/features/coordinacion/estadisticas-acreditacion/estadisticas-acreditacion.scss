@@ -102,6 +102,79 @@
   }
 }
 
+// Gráfico circular de remuneración con su leyenda; un clic en la leyenda filtra
+.torta-contenedor {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.torta {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 170px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+
+  > div {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    width: 60%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  strong {
+    font-size: 28px;
+    font-weight: 700;
+  }
+
+  span {
+    font-size: 13px;
+    color: #5b6b80;
+  }
+}
+
+.leyenda-torta {
+  flex: 1;
+  min-width: 200px;
+
+  .fila-grafico {
+    display: grid;
+    grid-template-columns: 12px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+
+    strong {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+  }
+}
+
+.punto {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.punto--si {
+  background: #15803d;
+}
+
+.punto--no {
+  background: #b91c1c;
+}
+
+.punto--vacio {
+  background: #cbd5e1;
+}
+
 .resultado-valor {
   margin: 0 0 16px;
   font-size: 28px;

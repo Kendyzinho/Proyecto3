@@ -59,16 +59,25 @@
       <div class="tarjeta__cabecera"><h2>Remuneración</h2></div>
       <div class="tarjeta__cuerpo">
         @let totalRemuneracion = d.remuneracion.si + d.remuneracion.no + d.remuneracion.sin_respuesta;
-        @for (fila of [
-          { valor: 'Sí', nombre: 'Remunerada', cantidad: d.remuneracion.si },
-          { valor: 'No', nombre: 'No remunerada', cantidad: d.remuneracion.no },
-          { valor: 'sin_respuesta', nombre: 'Sin respuesta', cantidad: d.remuneracion.sin_respuesta }
-        ]; track fila.valor) {
-          <button type="button" class="fila-grafico" [class.fila-grafico--activa]="graficoActivo('remuneraciones', fila.valor)" [attr.aria-pressed]="graficoActivo('remuneraciones', fila.valor)" (click)="alternarFiltroGrafico('remuneraciones', fila.valor)">
-            <span class="fila-grafico__texto"><span>{{ fila.nombre }}</span><strong>{{ fila.cantidad }} ({{ numero(porcentajeCuenta(fila.cantidad, totalRemuneracion)) }} %)</strong></span>
-            <span class="barra"><span [style.width.%]="porcentajeCuenta(fila.cantidad, totalRemuneracion)"></span></span>
-          </button>
-        }
+        <div class="torta-contenedor">
+          <div class="torta" role="img" [style.background]="estiloTorta(d.remuneracion.si, d.remuneracion.no, d.remuneracion.sin_respuesta)"
+               [attr.aria-label]="d.remuneracion.si + ' remuneradas, ' + d.remuneracion.no + ' no remuneradas y ' + d.remuneracion.sin_respuesta + ' sin respuesta'">
+            <div><strong>{{ totalRemuneracion }}</strong><span>prácticas</span></div>
+          </div>
+          <div class="leyenda-torta" role="group" aria-label="Filtrar por remuneración">
+            @for (fila of [
+              { valor: 'Sí', nombre: 'Remunerada', cantidad: d.remuneracion.si, clase: 'punto--si' },
+              { valor: 'No', nombre: 'No remunerada', cantidad: d.remuneracion.no, clase: 'punto--no' },
+              { valor: 'sin_respuesta', nombre: 'Sin respuesta', cantidad: d.remuneracion.sin_respuesta, clase: 'punto--vacio' }
+            ]; track fila.valor) {
+              <button type="button" class="fila-grafico" [class.fila-grafico--activa]="graficoActivo('remuneraciones', fila.valor)" [attr.aria-pressed]="graficoActivo('remuneraciones', fila.valor)" (click)="alternarFiltroGrafico('remuneraciones', fila.valor)">
+                <span [class]="'punto ' + fila.clase" aria-hidden="true"></span>
+                <span>{{ fila.nombre }}</span>
+                <strong>{{ fila.cantidad }} ({{ numero(porcentajeCuenta(fila.cantidad, totalRemuneracion)) }} %)</strong>
+              </button>
+            }
+          </div>
+        </div>
       </div>
     </section>
 
