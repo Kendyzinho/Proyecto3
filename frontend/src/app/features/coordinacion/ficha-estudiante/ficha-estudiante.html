@@ -20,7 +20,7 @@
       <dl class="datos">
         <div><dt>Tipo</dt><dd>{{ ficha.practica.tipo || 'Sin tipo' }}</dd></div>
         <div><dt>Período</dt><dd>{{ ficha.practica.periodo || 'Sin período' }}</dd></div>
-        <div><dt>Estado</dt><dd>{{ ficha.practica.estado || 'Sin estado' }}</dd></div>
+        <div><dt>Estado</dt><dd>{{ estadoPractica(ficha.practica.estado) }}</dd></div>
         <div><dt>Centro</dt><dd>{{ ficha.practica.centro || 'Sin centro' }}</dd></div>
         <div><dt>Supervisor(a)</dt><dd>{{ ficha.practica.supervisor || 'Sin supervisor' }}</dd></div>
         <div><dt>Fechas</dt><dd>{{ ficha.practica.fecha_inicio || '—' }} a {{ ficha.practica.fecha_fin || '—' }}</dd></div>

@@ -53,6 +53,14 @@ export class FichaEstudiante {
   }
 
   protected esPasada(fechaHora: string): boolean { return new Date(fechaHora).getTime() < Date.now(); }
+  // "en_curso" → "En curso"
+  protected estadoPractica(valor: string | null): string {
+    const etiquetas: Record<string, string> = {
+      por_revisar: 'Por revisar', devuelta: 'Devuelta', confirmada: 'Confirmada',
+      en_curso: 'En curso', finalizada: 'Finalizada', cancelada: 'Cancelada',
+    };
+    return valor ? etiquetas[valor] ?? valor : 'Sin estado';
+  }
 
   protected cerrar(): void { this.ref.close(); }
 }
