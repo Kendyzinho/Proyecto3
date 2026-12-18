@@ -2,8 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\AcuerdoColaboracion;
-use App\Models\CentroPractica;
 use App\Models\Estudiante;
 use App\Models\Habilitacion;
 use App\Models\HistorialPractica;
@@ -90,39 +88,12 @@ class Hu13BitacoraDemoSeeder extends Seeder
                 ['cumple_prerrequisito' => true, 'horas_requeridas' => $tipo->horas_requeridas],
             );
 
-            $centro = CentroPractica::query()->updateOrCreate(
-                ['rut' => '76.223.456-4'],
-                [
-                    'razon_social' => 'Estudio Horizonte Digital SpA',
-                    'nombre' => 'Estudio Horizonte Digital',
-                    'direccion' => 'Av. 18 de Septiembre 1250, Arica (dato ficticio)',
-                    'telefono' => '+56 58 220 0000',
-                    'es_interno' => false,
-                    'fecha_alta' => $hoy->subYears(2)->toDateString(),
-                    'fecha_baja' => null,
-                    'motivo_baja' => null,
-                ],
-            );
-            AcuerdoColaboracion::query()->updateOrCreate(
-                ['centro_id' => $centro->id, 'tipo' => 'tradicional'],
-                [
-                    'representante_legal' => 'Claudia Herrera Rojas',
-                    'fecha_inicio' => $hoy->subYear()->toDateString(),
-                    'fecha_termino' => $hoy->addYear()->toDateString(),
-                    'archivo_pdf' => null,
-                ],
-            );
-            $supervisor = Supervisor::query()->updateOrCreate(
-                ['centro_id' => $centro->id, 'correo' => 'supervisor.hu13@example.test'],
-                [
-                    'nombre' => 'Carla Ríos',
-                    'telefono' => '+56 9 5555 0130',
-                    'cargo' => 'Diseñadora multimedia',
-                    'unidad' => 'Diseño digital',
-                    'fecha_alta' => $hoy->subYears(2)->toDateString(),
-                    'fecha_baja' => null,
-                ],
-            );
+            // Lucas hace su práctica con Sergio Paredes, el supervisor con cuenta de la demo (DemoSeeder)
+            $supervisor = Supervisor::query()->where('correo', 'sparedes@example.test')->first();
+            if (! $supervisor) {
+                throw new LogicException('Falta Sergio Paredes: corre primero php artisan migrate:fresh --seed.');
+            }
+            $centro = $supervisor->centro;
 
             $practica = Practica::query()->updateOrCreate(
                 ['habilitacion_id' => $habilitacion->id],
