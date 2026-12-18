@@ -10,7 +10,7 @@ export const routes: Routes = [
   {
     path: 'perfil', canMatch: [authGuard], component: Marco,
     data: { perfil: true, adaptable: true },
-    children: [{ path: '', title: 'Mi perfil', loadComponent: () => import('./features/perfil/perfil').then((m) => m.Perfil) }],
+    children: [{ path: '', title: 'Perfil', loadComponent: () => import('./features/perfil/perfil').then((m) => m.Perfil) }],
   },
   { path: 'coordinacion', canMatch: [authGuard], data: { rol: 'coordinadora' }, loadChildren: () => import('./features/coordinacion/coordinacion.routes') },
   { path: 'estudiante', canMatch: [authGuard], data: { rol: 'estudiante' }, loadChildren: () => import('./features/estudiante/estudiante.routes') },

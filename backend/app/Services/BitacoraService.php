@@ -265,7 +265,8 @@ class BitacoraService
         $registros = $practica->registrosDiarios->sortByDesc(fn (RegistroDiario $registro) => $registro->fecha->toDateString())->values();
         $confirmados = $registros->where('validacion', 'confirmado');
         $minutos = $confirmados->sum(fn (RegistroDiario $registro) => $this->minutos($registro));
-        $minutosPresenciales = $confirmados->where('categoria_horas', 'presencial')->sum(fn (RegistroDiario $registro) => $this->minutos($registro));
+        // Las jornadas sin tipo (registradas antes de existir la categoría) cuentan como presenciales
+        $minutosPresenciales = $confirmados->filter(fn (RegistroDiario $registro) => $registro->categoria_horas !== 'autonoma')->sum(fn (RegistroDiario $registro) => $this->minutos($registro));
         $minutosAutonomos = $confirmados->where('categoria_horas', 'autonoma')->sum(fn (RegistroDiario $registro) => $this->minutos($registro));
         $requeridas = (int) ($practica->habilitacion->horas_requeridas ?? 0);
         $requeridasPresenciales = (int) ($practica->habilitacion->horas_presenciales_requeridas ?? $requeridas);

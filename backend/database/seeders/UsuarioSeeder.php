@@ -17,7 +17,7 @@ class UsuarioSeeder extends Seeder
 
         $estudiante = User::factory()->create([
             'rut' => '20.456.789-1',
-            'name' => 'Matías Herrera (Estudiante)',
+            'name' => 'Matías Herrera Lillo',
             'email' => 'estudiante@alumnos.uta.cl',
             'rol' => null,
         ]);

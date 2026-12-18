@@ -59,6 +59,7 @@ export class ConfirmacionSemanal {
 
   protected enviar(): void {
     if (!this.completa()) return;
+    if (!window.confirm('¿Enviar la confirmación de la semana? Después no se puede modificar.')) return;
     this.error.set(null);
     this.enviando.set(true);
 

@@ -50,22 +50,22 @@ class DemoSeeder extends Seeder
 
         // HU-19: cuenta de prueba de un supervisor (clave "password", sin correo de invitación)
         $cuentaSergio = User::updateOrCreate(['email' => strtolower($sergio->correo)], [
-            'name' => 'Sergio Paredes (Supervisor)', 'rol' => 'supervisor', 'password' => 'password', 'fecha_baja' => null,
+            'name' => 'Sergio Paredes', 'rol' => 'supervisor', 'password' => 'password', 'fecha_baja' => null,
         ]);
         $sergio->update(['user_id' => $cuentaSergio->id]);
 
         // Prácticas confirmadas: aparecen en Documentos y en la ficha de su centro
-        $this->practica('21.334.120-0', 'Camila Rojas (Estudiante)', 'camila.rojas', 2025, 'Laboral I', $paula, '2026-08-17', '2026-09-04', ['Diseño gráfico y diagramación', 'Fotografía'], 'confirmada');
-        $this->practica('21.502.611-6', 'Antonia Vega (Estudiante)', 'antonia.vega', 2024, 'Laboral II', $sergio, '2026-09-14', '2026-10-02', ['Animación digital'], 'confirmada');
-        $this->practica('21.087.552-2', 'Josefa Ramírez (Estudiante)', 'josefa.ramirez', 2022, 'Profesional', $carolina, '2026-09-07', '2026-11-27', ['Diseño y desarrollo web'], 'confirmada');
-        $this->practica('21.245.678-0', 'Diego Choque (Estudiante)', 'diego.choque', 2022, 'Profesional', $rodrigo, '2026-09-21', '2026-12-11', ['Diseño gráfico y diagramación'], 'confirmada');
-        $this->practica($this->rut('21145220'), 'Pedro Lagos (Estudiante)', 'pedro.lagos', 2022, 'Profesional', $sergio, '2026-08-17', '2026-11-27', ['Producción audiovisual'], 'confirmada');
+        $this->practica('21.334.120-0', 'Camila Rojas Pizarro', 'camila.rojas', 2025, 'Laboral I', $paula, '2026-08-17', '2026-09-04', ['Diseño gráfico y diagramación', 'Fotografía'], 'confirmada');
+        $this->practica('21.502.611-6', 'Antonia Vega Muñoz', 'antonia.vega', 2024, 'Laboral II', $sergio, '2026-09-14', '2026-10-02', ['Animación digital'], 'confirmada');
+        $this->practica('21.087.552-2', 'Josefa Ramírez Tapia', 'josefa.ramirez', 2022, 'Profesional', $carolina, '2026-09-07', '2026-11-27', ['Diseño y desarrollo web'], 'confirmada');
+        $this->practica('21.245.678-0', 'Diego Choque Mamani', 'diego.choque', 2022, 'Profesional', $rodrigo, '2026-09-21', '2026-12-11', ['Diseño gráfico y diagramación'], 'confirmada');
+        $this->practica($this->rut('21145220'), 'Pedro Lagos Fuentes', 'pedro.lagos', 2022, 'Profesional', $sergio, '2026-08-17', '2026-11-27', ['Producción audiovisual'], 'confirmada');
 
         // Bandeja de la Coordinadora
         $inicio = today()->addWeeks(2)->toDateString();
         $fin = today()->addWeeks(14)->toDateString();
-        $this->practica($this->rut('21360744'), 'Ignacia Torres (Estudiante)', 'ignacia.torres', 2022, 'Profesional', $paula, $inicio, $fin, ['Fotografía'], 'por_revisar');
-        $this->practica($this->rut('21298310'), 'Martín López (Estudiante)', 'martin.lopez', 2022, 'Profesional', $paula, $inicio, $fin, ['Diseño gráfico y diagramación'], 'devuelta', 'Precisa las tareas de diseño y revisa el horario con el centro');
+        $this->practica($this->rut('21360744'), 'Ignacia Torres Rivera', 'ignacia.torres', 2022, 'Profesional', $paula, $inicio, $fin, ['Fotografía'], 'por_revisar');
+        $this->practica($this->rut('21298310'), 'Martín López Cortés', 'martin.lopez', 2022, 'Profesional', $paula, $inicio, $fin, ['Diseño gráfico y diagramación'], 'devuelta', 'Precisa las tareas de diseño y revisa el horario con el centro');
 
         // Solicitud con centro y supervisor propuestos: se activan con el acuerdo y la aprobación en la ficha
         $pixel = CentroPractica::firstOrCreate(['rut' => $this->rut('76333444')], [
@@ -75,11 +75,11 @@ class DemoSeeder extends Seeder
         $lorena = Supervisor::firstOrCreate(['centro_id' => $pixel->id, 'correo' => 'ldiaz@pixelnorte.cl'], [
             'nombre' => 'Lorena Díaz', 'cargo' => 'Directora de arte', 'unidad' => 'Diseño', 'fecha_alta' => null,
         ]);
-        $this->practica($this->rut('21410255'), 'Tomás Araya (Estudiante)', 'tomas.araya', 2022, 'Profesional', $lorena, $inicio, $fin, ['Diseño y desarrollo web'], 'por_revisar', null, true);
+        $this->practica($this->rut('21410255'), 'Tomás Araya Soto', 'tomas.araya', 2022, 'Profesional', $lorena, $inicio, $fin, ['Diseño y desarrollo web'], 'por_revisar', null, true);
 
         // Habilitados para una práctica laboral y sin centro (HU-08)
-        $this->habilitar($this->rut('21566130'), 'Fernanda Quispe (Estudiante)', 'fernanda.quispe', 2024, 'Laboral I', ['Fotografía', 'Producción audiovisual']);
-        $this->habilitar($this->rut('21490872'), 'Javier Mamani (Estudiante)', 'javier.mamani', 2024, 'Laboral I', ['Producción audiovisual']);
+        $this->habilitar($this->rut('21566130'), 'Fernanda Quispe Huanca', 'fernanda.quispe', 2024, 'Laboral I', ['Fotografía', 'Producción audiovisual']);
+        $this->habilitar($this->rut('21490872'), 'Javier Mamani Flores', 'javier.mamani', 2024, 'Laboral I', ['Producción audiovisual']);
     }
 
     private function habilitar(string $rut, string $nombre, string $correo, int $anio, string $practica, array $areas): Habilitacion

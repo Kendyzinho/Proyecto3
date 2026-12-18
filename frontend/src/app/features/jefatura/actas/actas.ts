@@ -7,7 +7,6 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { forkJoin } from 'rxjs';
 
 import { descargar } from '../../secretaria/nomina/nomina-api';
@@ -20,7 +19,7 @@ import { VisarActas } from './visar-actas';
 // HU-23: el Jefe de Carrera visa los dictámenes en lote y descarga las actas emitidas en PDF
 @Component({
   selector: 'app-actas',
-  imports: [DatePipe, MatButtonModule, MatCheckboxModule, MatIconModule, MatTableModule, MatTooltipModule],
+  imports: [DatePipe, MatButtonModule, MatCheckboxModule, MatIconModule, MatTableModule],
   templateUrl: './actas.html',
   styleUrl: './actas.scss',
 })
@@ -30,7 +29,7 @@ export class Actas {
   private readonly dialogo = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly columnasPendientes = ['seleccion', 'estudiante', 'practica', 'centro', 'resultado', 'dictamen'];
+  protected readonly columnasPendientes = ['seleccion', 'estudiante', 'practica', 'periodo', 'centro', 'resultado', 'motivo', 'dictamen'];
   protected readonly columnasEmitidas = ['acta', 'visacion', 'resultados', 'estado', 'acciones'];
 
   protected readonly pendientes = signal<DictamenPendiente[]>([]);

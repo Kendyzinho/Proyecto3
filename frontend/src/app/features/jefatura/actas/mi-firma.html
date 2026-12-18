@@ -1,10 +1,7 @@
-<h2 mat-dialog-title>Mi firma</h2>
+<h2 mat-dialog-title>Firma</h2>
 
 <mat-dialog-content class="dialogo-campos">
-  <p class="resumen">
-    Tu firma sale sobre la línea de las actas que emitas desde ahora. Sube una imagen PNG o JPG de hasta 2 MB,
-    con fondo blanco o transparente.
-  </p>
+  <p class="resumen">Imagen PNG o JPG de hasta 2 MB, con fondo blanco o transparente.</p>
 
   <div class="vista">
     @if (falloCarga()) {
@@ -13,7 +10,7 @@
     } @else if (imagen(); as firma) {
       <img [src]="firma" alt="Tu firma actual" />
     } @else {
-      <p>{{ ocupado() ? 'Cargando…' : 'Todavía no subes tu firma. Sin ella no puedes visar.' }}</p>
+      <p>{{ ocupado() ? 'Cargando…' : 'Sin firma.' }}</p>
     }
   </div>
 

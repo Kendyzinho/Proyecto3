@@ -97,7 +97,7 @@ class Hu17FichaDemoSeeder extends Seeder
                 ['email' => self::EMAIL_ESTUDIANTE],
                 [
                     'rut' => $this->rutDemoDisponible(),
-                    'name' => 'Valentina Soto (Estudiante)',
+                    'name' => 'Valentina Soto Riquelme',
                     'password' => Hash::make(self::PASSWORD),
                     'rol' => null,
                     'fecha_baja' => null,
@@ -113,7 +113,7 @@ class Hu17FichaDemoSeeder extends Seeder
             $centro = CentroPractica::query()->updateOrCreate(
                 ['rut' => '76.234.567-6'],
                 [
-                    'razon_social' => 'Centro de Innovación Audiovisual de Arica (Demo)',
+                    'razon_social' => 'Centro de Innovación Audiovisual de Arica',
                     'nombre' => 'Centro de Innovación Audiovisual',
                     'direccion' => 'Av. 18 de Septiembre 2222, Arica (dato ficticio)',
                     'telefono' => '+56 58 220 0000',
@@ -126,7 +126,7 @@ class Hu17FichaDemoSeeder extends Seeder
             $supervisor = Supervisor::query()->updateOrCreate(
                 ['centro_id' => $centro->id, 'correo' => 'supervisor.hu17@example.test'],
                 [
-                    'nombre' => 'Paula Contreras (Supervisor)',
+                    'nombre' => 'Paula Contreras',
                     'telefono' => '+56 9 5555 0170',
                     'cargo' => 'Supervisor de práctica',
                     'unidad' => 'Diseño digital',

@@ -1,8 +1,8 @@
-<header class="encabezado-pagina"><div><h1>Dictamen final</h1><p>Revisa los antecedentes de la práctica y fundamenta tu resolución.</p></div></header>
+<header class="encabezado-pagina"><h1>Dictamen final</h1></header>
 <section class="tarjeta contenido">
   <mat-form-field appearance="outline"><mat-label>Práctica</mat-label>
     <mat-select [(ngModel)]="seleccion" (selectionChange)="cargar()" [disabled]="ocupado()">
-      @for (p of practicas(); track p.id) { <mat-option [value]="p.id">{{ p.estudiante }} — {{ p.tipo }} (#{{ p.id }})</mat-option> }
+      @for (p of practicas(); track p.id) { <mat-option [value]="p.id">{{ p.estudiante }}, {{ p.tipo }}</mat-option> }
     </mat-select>
   </mat-form-field>
   @if (!practicas().length) { <p>No hay prácticas disponibles.</p> }
@@ -15,29 +15,28 @@
     <div><dt>RUT</dt><dd>{{ d.estudiante.rut || 'No disponible' }}</dd></div>
     <div><dt>Centro</dt><dd>{{ d.practica.centro || 'No disponible' }}</dd></div>
     <div><dt>Supervisor(a)</dt><dd>{{ d.practica.supervisor || 'No disponible' }}</dd></div>
-    <div><dt>Estado</dt><dd>{{ d.practica.estado || 'Sin historial' }}</dd></div>
+    <div><dt>Estado</dt><dd>{{ estado(d.practica.estado) }}</dd></div>
     <div><dt>Horas confirmadas / exigidas</dt><dd>{{ d.bitacora.horas_confirmadas }} / {{ d.bitacora.horas_requeridas }}</dd></div>
   </dl>
   <h3>Bitácora: {{ d.bitacora.jornadas }} registros</h3>
-  @if (!d.registros.length) { <p>La bitácora todavía no tiene registros.</p> }
-  <ul>@for (r of d.registros; track r.id) { <li>{{ r.fecha.slice(0, 10) }} — {{ r.validacion }}<p>{{ r.actividades || 'Sin actividades registradas' }}</p></li> }</ul>
+  @if (!d.registros.length) { <p>Sin registros.</p> }
+  <ul>@for (r of d.registros; track r.id) { <li>{{ fecha(r.fecha) }}, {{ validacion(r.validacion) }}<p>{{ r.actividades || 'Sin actividades registradas' }}</p></li> }</ul>
   <h3>Portafolio digital</h3>
   @if (d.portafolio && enlaceSeguro(d.portafolio)) { <a [href]="d.portafolio" target="_blank" rel="noopener noreferrer">Abrir portafolio</a> }
   @else { <p>Portafolio no disponible.</p> }
   </section>
   <section class="tarjeta contenido"><h2>Evaluación del supervisor(a)</h2>
-    @if (!d.informe) { <p>El informe confidencial todavía no está enviado. No hay evaluación disponible.</p> }
+    @if (!d.informe) { <p>Informe confidencial sin enviar.</p> }
   </section>
   @if (d.informe) { <app-informe-lectura [informe]="d.informe" /> }
   <section class="tarjeta contenido"><h2>Resolución</h2>
     @if (d.dictamen; as fallo) {
-      <p><strong>{{ fallo.resultado === 'aprobado' ? 'Aprobada' : 'Desaprobada' }}</strong> — {{ fallo.fecha.slice(0, 10) }}</p>
+      <p><strong>{{ fallo.resultado === 'aprobado' ? 'Aprobada' : 'Desaprobada' }}</strong>, {{ fecha(fallo.fecha) }}</p>
       <p class="fundamento">{{ fallo.motivo }}</p>
     } @else {
-      <p class="aviso">Revisa los antecedentes disponibles. Registrar el dictamen no finaliza automáticamente la práctica ni genera un acta.</p>
-      <mat-form-field appearance="outline"><mat-label>Fundamentación obligatoria</mat-label><textarea matInput [(ngModel)]="motivo" required maxlength="5000" rows="4" [disabled]="ocupado() || !!decision"></textarea></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Fundamentación</mat-label><textarea matInput [(ngModel)]="motivo" required maxlength="5000" rows="4" [disabled]="ocupado() || !!decision"></textarea></mat-form-field>
       @if (decision) {
-        <div role="group" aria-label="Confirmación de dictamen"><p>¿Confirmas {{ decision === 'aprobado' ? 'aprobar' : 'desaprobar' }} esta práctica? La resolución registrada no podrá modificarse desde esta pantalla.</p>
+        <div role="group" aria-label="Confirmación de dictamen"><p>¿Confirmas {{ decision === 'aprobado' ? 'aprobar' : 'desaprobar' }} esta práctica? No se podrá modificar.</p>
           <div class="acciones"><button mat-button (click)="decision = null" [disabled]="ocupado()">Cancelar</button><button mat-flat-button (click)="confirmar()" [disabled]="ocupado()">Confirmar dictamen</button></div>
         </div>
       } @else {

@@ -3,10 +3,8 @@
 .encabezado-pagina > div > p:last-child { margin: 8px 0 0; color: #5b6b80; }
 .selector-practica { display: block; max-width: 640px; margin-bottom: 20px; }
 .progreso { padding: 20px 24px; }
-.progreso__resumen { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
 .progreso h2 { margin: 0 0 6px; font-size: 18px; }
-.progreso p { margin: 0; color: #52627a; }
-.progreso__porcentaje { color: #355085; font-size: 24px; font-weight: 700; }
+.progreso p { margin: 0 0 12px; color: #52627a; }
 .progreso__categorias { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 14px; }
 .progreso__categorias > div { display: grid; gap: 8px; }
 .decision-historica { color: #5b6b80 !important; font-size: 12px; }

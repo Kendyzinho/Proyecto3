@@ -19,24 +19,21 @@
 
 @if (practica(); as actual) {
   <section class="tarjeta progreso" aria-label="Avance de horas de práctica">
-    <div class="progreso__resumen">
-      <div>
-        <h2>Horas de práctica</h2>
-        <p><strong>{{ actual.horas_confirmadas }}</strong> de {{ actual.horas_requeridas }} horas confirmadas</p>
+    <h2>Horas de práctica</h2>
+    <p><strong>{{ actual.horas_confirmadas }}</strong> de {{ actual.horas_requeridas }} h confirmadas</p>
+    <mat-progress-bar mode="determinate" [value]="actual.porcentaje_avance" aria-label="Horas confirmadas"></mat-progress-bar>
+    @if (actual.horas_autonomas_requeridas > 0) {
+      <div class="progreso__categorias">
+        <div>
+          <p><strong>{{ actual.horas_presenciales_confirmadas }}</strong> de {{ actual.horas_presenciales_requeridas }} h presenciales</p>
+          <mat-progress-bar mode="determinate" [value]="actual.porcentaje_avance_presencial" aria-label="Horas presenciales"></mat-progress-bar>
+        </div>
+        <div>
+          <p><strong>{{ actual.horas_autonomas_confirmadas }}</strong> de {{ actual.horas_autonomas_requeridas }} h autónomas</p>
+          <mat-progress-bar mode="determinate" [value]="actual.porcentaje_avance_autonomo" aria-label="Horas autónomas"></mat-progress-bar>
+        </div>
       </div>
-      <span class="progreso__porcentaje">{{ actual.porcentaje_avance }}%</span>
-    </div>
-    <mat-progress-bar mode="determinate" [value]="actual.porcentaje_avance" aria-label="Porcentaje de horas confirmadas"></mat-progress-bar>
-    <div class="progreso__categorias">
-      <div>
-        <p><strong>{{ actual.horas_presenciales_confirmadas }}</strong> / {{ actual.horas_presenciales_requeridas }} horas presenciales</p>
-        <mat-progress-bar mode="determinate" [value]="actual.porcentaje_avance_presencial" aria-label="Avance de horas presenciales"></mat-progress-bar>
-      </div>
-      <div>
-        <p><strong>{{ actual.horas_autonomas_confirmadas }}</strong> / {{ actual.horas_autonomas_requeridas }} horas autónomas</p>
-        <mat-progress-bar mode="determinate" [value]="actual.porcentaje_avance_autonomo" aria-label="Avance de horas autónomas"></mat-progress-bar>
-      </div>
-    </div>
+    }
   </section>
 
   @if (actual.puede_registrar || registroEditado() !== null) {
@@ -60,13 +57,15 @@
             @if (modo() === 'jornada') {
               <mat-form-field>
                 <mat-label>Hora de entrada</mat-label>
-                <input #entrada matInput type="time" name="horaEntrada" [(ngModel)]="horaEntrada" required />
-                <button mat-icon-button matSuffix type="button" aria-label="Abrir selector de hora de entrada" title="Abrir reloj" (click)="abrirSelector(entrada)"><mat-icon>schedule</mat-icon></button>
+                <input matInput [matTimepicker]="relojEntrada" name="horaEntrada" [(ngModel)]="horaEntrada" required />
+                <mat-timepicker-toggle matIconSuffix [for]="relojEntrada" aria-label="Elegir hora de entrada" />
+                <mat-timepicker #relojEntrada interval="15m" />
               </mat-form-field>
               <mat-form-field>
                 <mat-label>Hora de salida</mat-label>
-                <input #salida matInput type="time" name="horaSalida" [(ngModel)]="horaSalida" required />
-                <button mat-icon-button matSuffix type="button" aria-label="Abrir selector de hora de salida" title="Abrir reloj" (click)="abrirSelector(salida)"><mat-icon>schedule</mat-icon></button>
+                <input matInput [matTimepicker]="relojSalida" name="horaSalida" [(ngModel)]="horaSalida" required />
+                <mat-timepicker-toggle matIconSuffix [for]="relojSalida" aria-label="Elegir hora de salida" />
+                <mat-timepicker #relojSalida interval="15m" />
               </mat-form-field>
               <mat-form-field>
                 <mat-label>Tipo de horas</mat-label>
@@ -78,15 +77,12 @@
             } @else {
               <mat-form-field>
                 <mat-label>Recuperación programada</mat-label>
-                <input matInput [matDatepicker]="calendarioRecuperacion" name="recuperacion" [(ngModel)]="recuperacionProgramada" [min]="fechaMinRecuperacion()" [max]="actual.fecha_fin" aria-describedby="ayuda-recuperacion" required />
+                <input matInput [matDatepicker]="calendarioRecuperacion" name="recuperacion" [(ngModel)]="recuperacionProgramada" [min]="fechaMinRecuperacion()" [max]="actual.fecha_fin" required />
                 <mat-datepicker-toggle matIconSuffix [for]="calendarioRecuperacion" />
                 <mat-datepicker #calendarioRecuperacion />
               </mat-form-field>
             }
           </div>
-          @if (modo() === 'inasistencia') {
-            <p id="ayuda-recuperacion" class="ayuda-campo">Acuerda la fecha con el centro y Coordinación.</p>
-          }
 
           @if (modo() === 'jornada') {
             <mat-form-field class="campo-completo">
@@ -97,9 +93,8 @@
           } @else {
             <mat-form-field class="campo-completo">
               <mat-label>Justificación</mat-label>
-              <textarea matInput name="justificacion" rows="3" maxlength="3000" [(ngModel)]="justificacion" aria-describedby="ayuda-justificacion" required></textarea>
+              <textarea matInput name="justificacion" rows="3" maxlength="3000" [(ngModel)]="justificacion" required></textarea>
             </mat-form-field>
-            <p id="ayuda-justificacion" class="ayuda-campo">Informa la inasistencia dentro de las 24 horas. Los respaldos, cuando correspondan, se entregan por el canal institucional definido.</p>
           }
 
           <div class="acciones">

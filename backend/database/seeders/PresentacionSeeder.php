@@ -68,7 +68,7 @@ class PresentacionSeeder extends Seeder
                 [
                     'hora_entrada' => '09:00',
                     'hora_salida' => $i === 5 ? '11:00' : '13:00',
-                    'actividades' => 'Avance de piezas gráficas y apoyo al equipo del centro (registro demo).',
+                    'actividades' => 'Avance de piezas gráficas y apoyo al equipo del centro.',
                     'validacion' => $i < 4 ? 'confirmado' : null,
                     'justificacion' => null,
                     'fecha_justificacion' => null,

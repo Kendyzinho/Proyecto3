@@ -114,18 +114,19 @@ export class EstadisticasAcreditacionComponent {
     return (this.filtros()[clave] as (string | number)[]).includes(valor);
   }
 
-  protected estiloTorta(si: number, no: number, sinRespuesta: number): string {
-    const total = si + no + sinRespuesta;
-    if (!total) return 'conic-gradient(#dbe3eb 0 100%)';
-    const corteSi = si * 100 / total;
-    const corteNo = (si + no) * 100 / total;
-    return `conic-gradient(#16877c 0 ${corteSi}%, #df756b ${corteSi}% ${corteNo}%, #cbd5df ${corteNo}% 100%)`;
+  // Números con coma decimal: 3.33 → "3,3"
+  protected numero(valor: number | null): string {
+    return valor === null ? '—' : valor.toLocaleString('es-CL', { maximumFractionDigits: 1 });
   }
 
   protected ancho(porcentaje: number): string { return `${Math.max(0, Math.min(100, porcentaje))}%`; }
   protected porcentajeCuenta(cantidad: number, total: number): number { return total ? Math.max(0, Math.min(100, cantidad * 100 / total)) : 0; }
   protected anchoLikert(promedio: number | null): string { return `${promedio === null ? 0 : Math.max(0, Math.min(100, promedio * 20))}%`; }
-  protected altoColumna(porcentaje: number): string { return `${Math.max(0, Math.min(100, porcentaje))}%`; }
+  // La columna más alta ocupa todo el alto; las demás en proporción
+  protected altoColumna(cantidad: number, distribucion: { cantidad: number }[]): string {
+    const mayor = Math.max(...distribucion.map(p => p.cantidad), 0);
+    return `${mayor ? cantidad * 100 / mayor : 0}%`;
+  }
 }
 
 function filtrosVacios(): FiltrosEstadisticas {

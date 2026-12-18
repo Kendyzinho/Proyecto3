@@ -166,9 +166,9 @@ export function abrirPdf(peticion: Observable<Blob>, alFallar: (mensaje: string)
   });
 }
 
-// "2027-12-31" → "31-12-2027"
+// "2027-12-31" → "31/12/2027"
 export function fechaCorta(fecha: string): string {
-  return fecha.split('-').reverse().join('-');
+  return fecha.split('-').reverse().join('/');
 }
 
 export const TEXTO_ACUERDO: Record<EstadoAcuerdo, string> = {

@@ -36,7 +36,8 @@ class FichaEstudianteController extends Controller
         $horasPresencialesRequeridas = (int) ($practica->habilitacion->horas_presenciales_requeridas ?? $horasRequeridas);
         $horasAutonomasRequeridas = (int) ($practica->habilitacion->horas_autonomas_requeridas ?? 0);
         $minutosPorCategoria = fn (string $categoria) => $registros->where('validacion', 'confirmado')
-            ->where('categoria_horas', $categoria)
+            // Las jornadas sin tipo cuentan como presenciales
+            ->filter(fn ($registro) => ($registro->categoria_horas ?? 'presencial') === $categoria)
             ->sum(function ($registro) {
                 if (! $registro->hora_entrada || ! $registro->hora_salida) return 0;
                 $entrada = strtotime('2000-01-01 '.substr((string) $registro->hora_entrada, 0, 8));

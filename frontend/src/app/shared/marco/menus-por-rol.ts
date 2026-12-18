@@ -39,7 +39,7 @@ export const MENUS_POR_ROL: Record<Rol, OpcionMenu[]> = {
   ],
   estudiante: [
     { texto: 'Inicio', icono: 'home', ruta: '/estudiante' },
-    { texto: 'Mi bitácora', icono: 'schedule', ruta: '/estudiante/bitacora' },
+    { texto: 'Bitácora', icono: 'schedule', ruta: '/estudiante/bitacora' },
     { texto: 'Portafolio digital', icono: 'link', ruta: '/estudiante/portafolio' },
     { texto: 'Solicitud de práctica', icono: 'send', ruta: '/estudiante/solicitud' },
     { texto: 'Percepción del centro', icono: 'rate_review', ruta: '/estudiante/percepcion-centro' },

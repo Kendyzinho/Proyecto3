@@ -2,10 +2,10 @@
   <h1>Visación y actas</h1>
   <div class="encabezado-acciones">
     <button matButton="outlined" type="button" (click)="abrirFirma()">
-      <mat-icon>draw</mat-icon> Mi firma
+      <mat-icon>draw</mat-icon> Firma
     </button>
     <button matButton="filled" type="button" [disabled]="cargando() || !tieneFirma() || elegidos().length === 0" (click)="visar()">
-      Visar seleccionados ({{ elegidos().length }})
+      Visar seleccionados
     </button>
   </div>
 </header>
@@ -24,8 +24,8 @@
     </div>
     @if (!tieneFirma()) {
       <div class="aviso-firma" role="status">
-        <mat-icon>info</mat-icon>
-        <span>Para visar necesitas subir tu firma. Súbela con el botón <strong>Mi firma</strong>, arriba a la derecha.</span>
+        <span>Falta subir la firma para visar.</span>
+        <button matButton="filled" type="button" (click)="abrirFirma()">Subir firma</button>
       </div>
     }
     @if (pendientes().length === 0) {
@@ -38,7 +38,6 @@
               <!-- Queda marcada solo cuando están todas las filas elegidas -->
               <mat-checkbox
                 [aria-label]="todos() ? 'Quitar todos' : 'Seleccionar todos'"
-                [matTooltip]="todos() ? 'Quitar todos' : 'Seleccionar todos'"
                 [checked]="todos()"
                 (change)="alternarTodos($event.checked)"
               />
@@ -64,10 +63,11 @@
           </ng-container>
           <ng-container matColumnDef="practica">
             <th mat-header-cell *matHeaderCellDef>Práctica</th>
-            <td mat-cell *matCellDef="let fila">
-              {{ fila.tipo_practica }}
-              <div class="detalle">{{ fila.periodo }}</div>
-            </td>
+            <td mat-cell *matCellDef="let fila" class="sin-corte">{{ fila.tipo_practica }}</td>
+          </ng-container>
+          <ng-container matColumnDef="periodo">
+            <th mat-header-cell *matHeaderCellDef>Período</th>
+            <td mat-cell *matCellDef="let fila" class="sin-corte">{{ fila.periodo }}</td>
           </ng-container>
           <ng-container matColumnDef="centro">
             <th mat-header-cell *matHeaderCellDef>Centro</th>
@@ -77,16 +77,16 @@
             <th mat-header-cell *matHeaderCellDef>Resultado</th>
             <td mat-cell *matCellDef="let fila" class="resultado">
               <span [class]="'estado ' + resultado(fila).clase">{{ resultado(fila).texto }}</span>
-              @if (fila.motivo) {
-                <div class="detalle">{{ fila.motivo }}</div>
-              }
             </td>
+          </ng-container>
+          <ng-container matColumnDef="motivo">
+            <th mat-header-cell *matHeaderCellDef>Motivo</th>
+            <td mat-cell *matCellDef="let fila" class="motivo">{{ fila.motivo }}</td>
           </ng-container>
           <ng-container matColumnDef="dictamen">
             <th mat-header-cell *matHeaderCellDef>Dictamen</th>
             <td mat-cell *matCellDef="let fila">
-              {{ fila.fecha | date: 'dd-MM-yyyy' }}
-              <div class="detalle">{{ fila.coordinadora }}</div>
+              {{ fila.fecha | date: 'dd/MM/yyyy' }}
             </td>
           </ng-container>
           <tr mat-header-row *matHeaderRowDef="columnasPendientes"></tr>
@@ -112,19 +112,16 @@
           <ng-container matColumnDef="visacion">
             <th mat-header-cell *matHeaderCellDef>Visación</th>
             <td mat-cell *matCellDef="let acta">
-              <span class="sin-corte">{{ acta.fecha_visacion | date: 'dd-MM-yyyy HH:mm' }}</span>
-              <div class="detalle">{{ acta.jefe }}</div>
+              <span class="sin-corte">{{ acta.fecha_visacion | date: 'dd/MM/yyyy HH:mm' }}</span>
             </td>
           </ng-container>
           <ng-container matColumnDef="resultados">
             <th mat-header-cell *matHeaderCellDef>Estudiantes</th>
             <td mat-cell *matCellDef="let acta">
               @if (acta.anulada_en) {
-                Ninguno
-                <div class="detalle sin-corte">Volvieron a estar por visar</div>
+                —
               } @else {
-                <span class="sin-corte">{{ cantidad(acta.total, 'estudiante', 'estudiantes') }}</span>
-                <div class="detalle sin-corte">Aprobados: {{ acta.aprobados }}, Reprobados: {{ acta.reprobados }}</div>
+                {{ cantidad(acta.aprobados, 'aprobado', 'aprobados') }}, {{ cantidad(acta.reprobados, 'reprobado', 'reprobados') }}
               }
             </td>
           </ng-container>
@@ -132,28 +129,24 @@
             <th mat-header-cell *matHeaderCellDef>Estado</th>
             <td mat-cell *matCellDef="let acta" class="estado-acta">
               @if (acta.anulada_en) {
-                <span class="estado estado--error">Anulada</span>
-                <div class="detalle">
-                  {{ acta.anulada_en | date: 'dd-MM-yyyy' }}
-                  <button type="button" class="ver-motivo" (click)="verMotivo(acta)">Ver motivo</button>
-                </div>
+                <span class="estado estado--error">Anulada el {{ acta.anulada_en | date: 'dd/MM/yyyy' }}</span>
+                <button type="button" class="ver-motivo" (click)="verMotivo(acta)">Ver motivo</button>
               } @else {
                 <span class="estado estado--exito">Vigente</span>
-                <div class="detalle">Lista para Registraduría</div>
               }
             </td>
           </ng-container>
           <ng-container matColumnDef="acciones">
             <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">Acciones</span></th>
             <td mat-cell *matCellDef="let acta" class="acciones">
-              <button mat-icon-button type="button" aria-label="Ver" matTooltip="Ver" (click)="ver(acta)">
+              <button mat-icon-button type="button" aria-label="Ver" (click)="ver(acta)">
                 <mat-icon>visibility</mat-icon>
               </button>
-              <button mat-icon-button type="button" aria-label="Descargar PDF" matTooltip="Descargar PDF" [disabled]="descargando()" (click)="descargarPdf(acta)">
+              <button mat-icon-button type="button" aria-label="Descargar PDF" [disabled]="descargando()" (click)="descargarPdf(acta)">
                 <mat-icon>picture_as_pdf</mat-icon>
               </button>
               @if (!acta.anulada_en) {
-                <button mat-icon-button type="button" class="anular" aria-label="Anular" matTooltip="Anular" (click)="anular(acta)">
+                <button mat-icon-button type="button" class="anular" aria-label="Anular" (click)="anular(acta)">
                   <mat-icon>block</mat-icon>
                 </button>
               }

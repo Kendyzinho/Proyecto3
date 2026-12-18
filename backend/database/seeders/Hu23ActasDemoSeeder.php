@@ -77,13 +77,13 @@ class Hu23ActasDemoSeeder extends Seeder
     private function supervisor(): Supervisor
     {
         $centro = CentroPractica::firstOrCreate(
-            ['nombre' => 'Centro Demo HU-23'],
-            ['razon_social' => 'Centro Demo HU-23', 'es_interno' => false, 'fecha_alta' => now()->subYear()],
+            ['nombre' => 'Agencia Pacífico Creativo'],
+            ['razon_social' => 'Agencia Pacífico Creativo Ltda.', 'es_interno' => false, 'fecha_alta' => now()->subYear()],
         );
 
         return Supervisor::firstOrCreate(
             ['centro_id' => $centro->id, 'correo' => 'supervisor.hu23@example.test'],
-            ['nombre' => 'Supervisor Demo HU-23', 'cargo' => 'Diseñador', 'fecha_alta' => now()->subYear()],
+            ['nombre' => 'Marcelo Rivas Toro', 'cargo' => 'Diseñador', 'fecha_alta' => now()->subYear()],
         );
     }
 
@@ -94,7 +94,7 @@ class Hu23ActasDemoSeeder extends Seeder
             ['email' => "demo.hu23.{$numero}@alumnos.uta.cl"],
             [
                 'rut' => Rut::normalizar($cuerpo.Rut::digitoVerificador($cuerpo)),
-                'name' => "{$nombre} (Demo HU-23)",
+                'name' => $nombre,
                 'password' => Hash::make('password'),
                 'rol' => null,
             ],
